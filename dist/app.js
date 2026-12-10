@@ -58,6 +58,28 @@ const heroMedia = $(".hero-photos");
 const heroImages = $$(".hero-photo", heroMedia);
 const slideButtons = $$(".slide-bars button");
 let requestedSlide = 0;
+let currentSlide = 0;
+let menuExit;
+
+// Let the browser handle vertical scrolling and pinch zoom throughout each gallery.
+function onPhotoSwipe(surface, turn) {
+  let start;
+  surface.addEventListener("pointerdown", event => {
+    if (!event.isPrimary || event.pointerType === "mouse" || event.target.closest("button, a")) {
+      start = null;
+      return;
+    }
+    start = {id:event.pointerId, x:event.clientX, y:event.clientY};
+  });
+  surface.addEventListener("pointercancel", () => { start = null; });
+  surface.addEventListener("pointerup", event => {
+    if (!start || start.id !== event.pointerId) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    start = null;
+    if (Math.abs(dx) >= 44 && Math.abs(dx) > 1.4 * Math.abs(dy)) turn(dx < 0 ? 1 : -1);
+  });
+}
 
 function settleHero() {
   document.documentElement.removeAttribute("data-photo-entry");
@@ -78,9 +100,10 @@ function showPreviewOnError() { lead.style.visibility = "hidden"; }
 lead.addEventListener("error", showPreviewOnError, {once:true});
 if (lead.complete && !lead.naturalWidth) showPreviewOnError();
 
-slideButtons.forEach((button, index) => button.addEventListener("click", async () => {
+async function selectHeroSlide(index) {
   settleHero();
   requestedSlide = index;
+  if (index === currentSlide) return;
   const photo = heroImages[index];
   if (photo.dataset.src) {
     photo.src = photo.dataset.src;
@@ -90,45 +113,83 @@ slideButtons.forEach((button, index) => button.addEventListener("click", async (
     try { await photo.decode(); } catch { return; }
   }
   if (index !== requestedSlide) return;
+  currentSlide = index;
   heroImages.forEach((image, i) => image.classList.toggle("current", i === index));
   slideButtons.forEach((item, i) => item.setAttribute("aria-pressed", String(i === index)));
   $("#slide-number").textContent = String(index + 1).padStart(2, "0");
   $("#lift-name").textContent = programs[index].name;
   countTo($("#lift-value"), programs[index].duration, Number($("#lift-value").textContent), 350);
-}));
+}
+slideButtons.forEach((button, index) => button.addEventListener("click", () => selectHeroSlide(index)));
+onPhotoSwipe($(".hero"), step => {
+  if (!document.documentElement.hasAttribute("data-photo-entry")) {
+    selectHeroSlide((requestedSlide + step + heroImages.length) % heroImages.length);
+  }
+});
 
-function closeMenu() {
+function closeMenu(immediate = false) {
+  const menu = $("#mobile-nav");
   $(".menu-toggle").setAttribute("aria-expanded","false");
   $(".menu-toggle").setAttribute("aria-label","Open navigation");
-  $("#mobile-nav").hidden = true;
+  menu.inert = true;
+  if (menu.hidden) return;
+  menuExit?.cancel();
+  if (immediate || reducedMotion.matches || !menu.animate) {
+    menu.hidden = true;
+    return;
+  }
+  menuExit = menu.animate([{opacity:1,clipPath:"inset(0)"},{opacity:0,clipPath:"inset(0 0 95%)"}],
+    {duration:170,easing:"ease-in"});
+  menuExit.onfinish = () => { menu.hidden = true; menuExit = null; };
 }
 $(".menu-toggle").addEventListener("click", () => {
-  if (!$("#mobile-nav").hidden) return closeMenu();
+  if ($(".menu-toggle").getAttribute("aria-expanded") === "true") return closeMenu();
+  menuExit?.cancel();
+  menuExit = null;
+  $("#mobile-nav").inert = false;
   $("#mobile-nav").hidden = false;
   $(".menu-toggle").setAttribute("aria-expanded","true");
   $(".menu-toggle").setAttribute("aria-label","Close navigation");
 });
-$("#mobile-nav").addEventListener("click", closeMenu);
+$("#mobile-nav").addEventListener("click", () => closeMenu(true));
 document.addEventListener("keydown", event => { if (event.key === "Escape" && !$("#mobile-nav").hidden) { closeMenu(); $(".menu-toggle").focus(); } });
-matchMedia("(min-width:701px)").addEventListener("change", closeMenu);
+matchMedia("(min-width:901px)").addEventListener("change", () => closeMenu(true));
 
+let closeAnimation;
 function openDialog(html) {
+  closeAnimation?.cancel();
+  closeAnimation = null;
+  delete dialog.dataset.closing;
   if (!dialog.open) dialogTrigger = document.activeElement;
   dialogBody.innerHTML = html;
   if (!dialog.open) {
-    closeMenu();
+    closeMenu(true);
     dialog.showModal();
     document.body.classList.add("modal-open");
   }
   dialog.scrollTop = 0;
   $(".dialog-close").focus({preventScroll:true});
 }
-$(".dialog-close").addEventListener("click", () => dialog.close());
+function closeDialog() {
+  if (!dialog.open || closeAnimation) return;
+  if (reducedMotion.matches || !dialog.animate) { dialog.close(); return; }
+  dialog.dataset.closing = "";
+  const shift = matchMedia("(max-width:700px)").matches ? "translateY(36px)" : "translateY(8px) scale(.98)";
+  closeAnimation = dialog.animate([{opacity:1, transform:"none"}, {opacity:0, transform:shift}],
+    {duration:155, easing:"ease-in", fill:"forwards"});
+  closeAnimation.onfinish = () => dialog.close();
+}
+$(".dialog-close").addEventListener("click", closeDialog);
+dialog.addEventListener("cancel", event => { event.preventDefault(); closeDialog(); });
 dialog.addEventListener("click", event => {
   const box = dialog.getBoundingClientRect();
-  if (event.target === dialog && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom)) dialog.close();
+  if (event.target === dialog && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom)) closeDialog();
 });
 dialog.addEventListener("close", () => {
+  if (dialog.open) return;
+  closeAnimation?.cancel();
+  closeAnimation = null;
+  delete dialog.dataset.closing;
   document.body.classList.remove("modal-open");
   if (dialogTrigger?.isConnected) dialogTrigger.focus({preventScroll:true});
 });
@@ -147,13 +208,51 @@ function showProgram(index) {
 }
 $("#program-grid").addEventListener("click", e => { const card = e.target.closest("[data-program]"); if (card) showProgram(Number(card.dataset.program)); });
 $("#compare").addEventListener("click", () => openDialog(`<div class="dialog-content"><div class="dialog-eyebrow">Training programs</div><h2 id="dialog-title">Compare disciplines.</h2><div class="comparison">${programs.map((p,i) => `<article><h3>${p.name}</h3><p>${p.level} · ${p.duration} minutes · Up to ${p.group} people</p><p>${p.session}</p><button class="text-link" data-details="${i}">Program details ↗</button></article>`).join("")}</div></div>`));
-let tourIndex = 0;
-function showTour(index = 0) {
-  tourIndex = (index + tour.length) % tour.length;
-  const photo = tour[tourIndex];
-  openDialog(`<img class="tour-photo" src="assets/${photo.image}" alt="${photo.alt}"><div class="dialog-content"><div class="dialog-eyebrow">Club tour · ${tourIndex + 1} / ${tour.length}</div><h2 id="dialog-title">${photo.name}</h2><p>${photo.text}</p><div class="dialog-buttons"><button class="text-link" data-trial>Plan a visit ↗</button><div class="small-nav"><button aria-label="Previous club photo" data-tour-step="-1">‹</button><button aria-label="Next club photo" data-tour-step="1">›</button></div></div></div>`);
+function showTour() {
+  const first = tour[0];
+  openDialog(`<div class="tour-window">${tour.map((photo,i) => `<img class="tour-photo${i === 0 ? " current" : ""}" src="assets/${photo.image}" alt="${photo.alt}" aria-hidden="${i !== 0}">`).join("")}</div><div class="dialog-content"><div class="tour-caption" aria-live="polite"><div class="dialog-eyebrow">Club tour · 1 / ${tour.length}</div><h2 id="dialog-title">${first.name}</h2><p>${first.text}</p></div><div class="dialog-buttons"><button class="text-link" data-trial>Plan a visit ↗</button><div class="small-nav"><button aria-label="Previous club photo" data-tour-step="-1">‹</button><button aria-label="Next club photo" data-tour-step="1">›</button></div></div></div>`);
+  const windowEl = $(".tour-window", dialog);
+  const photos = $$(".tour-photo", windowEl);
+  const caption = $(".tour-caption", dialog);
+  let requested = 0;
+  async function turn(step) {
+    requested = (requested + step + tour.length) % tour.length;
+    const index = requested;
+    try { await photos[index].decode(); } catch { return; }
+    if (index !== requested || !dialog.open || !windowEl.isConnected) return;
+    windowEl.style.setProperty("--tour-from", step > 0 ? "5%" : "-5%");
+    photos.forEach((image,i) => {
+      image.classList.toggle("current", i === index);
+      image.setAttribute("aria-hidden", String(i !== index));
+    });
+    $(".dialog-eyebrow", caption).textContent = "Club tour · " + (index + 1) + " / " + tour.length;
+    $("h2", caption).textContent = tour[index].name;
+    $("p", caption).textContent = tour[index].text;
+  }
+  $$("[data-tour-step]", dialog).forEach(button => button.onclick = () => turn(Number(button.dataset.tourStep)));
+  onPhotoSwipe(windowEl, turn);
 }
-$("[data-tour]").addEventListener("click", () => showTour());
+$$("[data-tour]").forEach(button => button.addEventListener("click", showTour));
+
+const trainers = [
+  {name:"Rowan Ellis", specialty:"Strength", image:"trainer-strength.webp", program:0, approach:"Start with the setup. Each session builds from a repeatable stance and grip to a weight you can move with control."},
+  {name:"Jules Morgan", specialty:"Conditioning", image:"trainer-conditioning.webp", program:1, approach:"Find a pace you can repeat. Work and rest intervals are adjusted across the ropes, bikes, and floor stations."},
+  {name:"Alex Reed", specialty:"Mobility", image:"trainer-mobility.webp", program:2, approach:"Explore one movement at a time. Slow, controlled repetitions help you work on the positions you need for your next lift."}
+];
+const trainerGrid = $("#trainer-grid");
+trainerGrid.innerHTML = trainers.map((coach,i) => `
+  <button class="trainer-card" data-coach="${i}" type="button" aria-label="Meet ${coach.name}, ${coach.specialty} coach">
+    <img src="assets/${coach.image}" width="720" height="900" alt="" loading="lazy">
+    <span class="trainer-shade"></span><span class="trainer-light"></span>
+    <span class="trainer-caption"><small>${coach.specialty} coach</small><strong>${coach.name}</strong><span class="trainer-program">${programs[coach.program].name}</span></span>
+    <span class="profile-plus" aria-hidden="true">+</span>
+  </button>`).join("");
+trainerGrid.addEventListener("click", event => {
+  const card = event.target.closest("[data-coach]");
+  if (!card) return;
+  const coach = trainers[Number(card.dataset.coach)];
+  openDialog(`<img class="dialog-image coach-portrait" src="assets/${coach.image}" alt=""><div class="dialog-content"><div class="dialog-eyebrow">${coach.specialty} coach · Sample profile</div><h2 id="dialog-title">${coach.name}</h2><p>${coach.approach}</p><dl class="details-list"><div><dt>Program</dt><dd>${programs[coach.program].name}</dd></div><div><dt>Session length</dt><dd>${programs[coach.program].duration} minutes</dd></div></dl><button type="button" class="button lime" data-program-trial="${coach.program}">Try this session ↗</button></div>`);
+});
 
 let plateLoad = 60;
 const plateSizes = [25,20,15,10,5,2.5,1.25];
@@ -165,8 +264,22 @@ function updateBar() {
     if (quantity) pairs.push({size, quantity});
     perSide -= quantity * size;
   }
-  const discs = pairs.map(p => ('<i style="height:' + (20+p.size*2) + 'px"></i>').repeat(p.quantity)).join("");
-  $$(".bar-side").forEach(side => side.innerHTML = discs);
+  const sizes = pairs.flatMap(p => Array(p.quantity).fill(p.size));
+  $$(".bar-side").forEach(side => {
+    const present = new Map([...side.children].map(plate => [plate.dataset.key, plate]));
+    const ordered = sizes.map((size,i) => {
+      const key = size + "-" + (i - sizes.indexOf(size));
+      const plate = present.get(key) || document.createElement("i");
+      present.delete(key);
+      plate.dataset.key = key;
+      plate.style.height = (20 + size * 2) + "px";
+      return plate;
+    });
+    present.forEach(plate => plate.remove());
+    ordered.forEach((plate,i) => {
+      if (side.children[i] !== plate) side.insertBefore(plate, side.children[i] || null);
+    });
+  });
   $("#bar-load").textContent = plateLoad + " kg";
   $(".plate-legend").textContent = pairs.length ? "Each side: " + pairs.map(p => p.quantity + " × " + p.size + " kg").join(" + ") + "." : "Empty bar. Add weight to see the plates on each side.";
   $("[data-load='-2.5']").disabled = plateLoad <= 20;
@@ -177,16 +290,35 @@ $("#plate-open").addEventListener("click", () => {
   updateBar();
 });
 
+const dayPicker = $(".day-picker");
+function positionDayHighlight() {
+  const selected = dayPicker.children[activeDay];
+  if (!selected) return;
+  dayPicker.style.setProperty("--day-left",selected.offsetLeft + "px");
+  dayPicker.style.setProperty("--day-width",selected.offsetWidth + "px");
+  dayPicker.style.setProperty("--day-height",selected.offsetHeight + "px");
+  dayPicker.classList.add("has-highlight");
+}
 function renderDay() {
   $$(".day-picker button").forEach((button,i) => button.setAttribute("aria-pressed",String(i === activeDay)));
   $("#classes").innerHTML = weeklyClasses.filter(c => c.dayIndex === activeDay).map(c => {
     const p = programs[c.program];
     return `<div class="class-row"><span class="class-time">${c.time}</span><strong class="class-name">${p.name}</strong><span class="class-detail">${p.duration} min · ${p.level}</span><button class="class-book" data-session="${c.id}" aria-label="Plan a trial for ${p.name} on ${c.day} at ${c.time}">Try class</button></div>`;
   }).join("");
+  positionDayHighlight();
 }
 $(".day-picker").innerHTML = days.map((day,i) => '<button type="button" data-day="' + i + '">' + day + '</button>').join("");
-$(".day-picker").addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (b) { activeDay = Number(b.dataset.day); renderDay(); } });
+dayPicker.addEventListener("click", event => {
+  const button = event.target.closest("[data-day]");
+  if (!button || Number(button.dataset.day) === activeDay) return;
+  const next = Number(button.dataset.day);
+  $("#classes").style.setProperty("--row-from", next > activeDay ? "14px" : "-14px");
+  activeDay = next;
+  renderDay();
+});
 renderDay();
+new ResizeObserver(positionDayHighlight).observe(dayPicker);
+document.fonts.ready.then(positionDayHighlight);
 function upcoming(c) {
   const now = new Date();
   const date = new Date(now);
@@ -226,9 +358,8 @@ document.addEventListener("click", e => {
   if ("session" in d) showTrial("",null,d.session);
   if ("programTrial" in d) showTrial("",Number(d.programTrial));
   if ("details" in d) showProgram(Number(d.details));
-  if ("tourStep" in d) { showTour(tourIndex + Number(d.tourStep)); $('[data-tour-step="'+d.tourStep+'"]').focus({preventScroll:true}); }
   if ("load" in d) { plateLoad = Math.min(220,Math.max(20,plateLoad + Number(d.load))); updateBar(); }
-  if ("done" in d) dialog.close();
+  if ("done" in d) closeDialog();
 });
 
 function starStrip(value, id) {
@@ -239,7 +370,7 @@ $("#review-score").textContent = (reviews.reduce((sum,r) => sum+r.rating,0)/revi
 $(".review-track").innerHTML = reviews.map((r,i) => `<article class="review-card">${starStrip(r.rating,i)}<p>“${r.text}”</p><div class="review-person"><span aria-hidden="true" class="avatar" style="--avatar:${r.color}">${r.name.split(" ").map(n=>n[0]).join("")}</span><span>${r.name}</span></div></article>`).join("");
 const viewport = $(".review-viewport");
 const dots = $(".review-dots");
-let reviewIndex = 0, reviewPages = 1, reviewStride = 1, autoOn = !reducedMotion.matches, autoTimer, inView = false, drag;
+let reviewIndex = 0, reviewTarget = null, reviewPages = 1, reviewStride = 1, autoOn = !reducedMotion.matches, autoTimer, inView = false, drag;
 function paintReviewDots() {
   $$(".review-dots button").forEach((b,i) => b.setAttribute("aria-current",String(i === reviewIndex)));
 }
@@ -248,14 +379,14 @@ function measureReviews() {
   reviewStride = w + 16;
   const visible = Math.max(1,Math.round((viewport.clientWidth+16)/reviewStride));
   reviewPages = Math.max(1,reviews.length-visible+1);
+  reviewTarget = null;
   reviewIndex = Math.min(reviewPages-1,Math.round(viewport.scrollLeft/reviewStride));
   dots.innerHTML = Array.from({length:reviewPages}, (_,i) => '<button aria-label="Show review group ' + (i+1) + '" data-review="' + i + '"></button>').join("");
   paintReviewDots();
 }
 function moveReview(index) {
-  reviewIndex = (index + reviewPages) % reviewPages;
-  viewport.scrollTo({left:reviewIndex*reviewStride,behavior:reducedMotion.matches ? "instant" : "smooth"});
-  paintReviewDots();
+  reviewTarget = (index + reviewPages) % reviewPages;
+  viewport.scrollTo({left:reviewTarget*reviewStride,behavior:reducedMotion.matches ? "instant" : "smooth"});
 }
 function scheduleAutoplay() {
   clearInterval(autoTimer);
@@ -265,15 +396,20 @@ function scheduleAutoplay() {
 }
 new ResizeObserver(measureReviews).observe(viewport);
 new IntersectionObserver(entries => { inView = entries[0].isIntersecting; scheduleAutoplay(); },{threshold:.15}).observe(viewport);
-$("#review-prev").onclick = () => moveReview(reviewIndex-1);
-$("#review-next").onclick = () => moveReview(reviewIndex+1);
+$("#review-prev").onclick = () => moveReview((reviewTarget ?? reviewIndex)-1);
+$("#review-next").onclick = () => moveReview((reviewTarget ?? reviewIndex)+1);
 $("#review-play").onclick = () => { autoOn = !autoOn; scheduleAutoplay(); };
 dots.onclick = e => { const b = e.target.closest("[data-review]"); if (b) moveReview(Number(b.dataset.review)); };
-viewport.addEventListener("scroll", () => { reviewIndex = Math.min(reviewPages-1,Math.max(0,Math.round(viewport.scrollLeft/reviewStride))); paintReviewDots(); },{passive:true});
+viewport.addEventListener("scroll", () => {
+  reviewIndex = Math.min(reviewPages-1,Math.max(0,Math.round(viewport.scrollLeft/reviewStride)));
+  if (reviewTarget !== null && Math.abs(viewport.scrollLeft-reviewTarget*reviewStride)<2) reviewTarget = null;
+  paintReviewDots();
+},{passive:true});
 viewport.addEventListener("keydown",e => {
-  if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); moveReview(reviewIndex + (e.key === "ArrowRight" ? 1 : -1)); }
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); moveReview((reviewTarget ?? reviewIndex) + (e.key === "ArrowRight" ? 1 : -1)); }
 });
 viewport.addEventListener("pointerdown", e => {
+  reviewTarget = null;
   if (e.pointerType !== "mouse" || e.button !== 0) return;
   drag = {x:e.clientX, start:viewport.scrollLeft};
   viewport.setPointerCapture(e.pointerId);
@@ -306,11 +442,15 @@ function updateBend() {
   if (box.bottom >= 0 && box.top <= innerHeight) {
     const progress = (innerHeight - box.top) / (innerHeight + box.height);
     club.style.setProperty("--bend",(1 + Math.sin(progress*Math.PI)*8) + "%");
+    club.style.setProperty("--photo-drift", ((progress - .5) * 7).toFixed(2) + "%");
     const curve = .02 + .12 * Math.sin(progress*Math.PI);
     $("#bend-path").setAttribute("d","M0 0 Q.5 " + curve + " 1 0 L1 1 Q.5 " + (1-curve) + " 0 1 Z");
   }
 }
-window.addEventListener("scroll", () => { if (!bendFrame) bendFrame = requestAnimationFrame(updateBend); },{passive:true});
+function queueClubMotion() { if (!bendFrame) bendFrame = requestAnimationFrame(updateBend); }
+window.addEventListener("scroll", queueClubMotion,{passive:true});
+window.addEventListener("resize", queueClubMotion,{passive:true});
+queueClubMotion();
 const revealObserver = new IntersectionObserver(entries => {
   for (const entry of entries) {
     if (!entry.isIntersecting) continue;
@@ -318,4 +458,4 @@ const revealObserver = new IntersectionObserver(entries => {
     revealObserver.unobserve(entry.target);
   }
 },{threshold:.12});
-$$(".program-card,.club-copy,.schedule .section-head,.reviews-inner .section-head,.plans article").forEach(el => revealObserver.observe(el));
+$$(".section-head,.program-card,.club-copy,#classes,.review-card,.plans article").forEach(el => revealObserver.observe(el));

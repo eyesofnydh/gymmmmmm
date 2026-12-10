@@ -35,7 +35,7 @@ h1,h2,h3,p{margin:0}
 .arrow{display:inline-block;font-family:Arial,sans-serif;font-size:1.35em;line-height:1;transition:transform .25s}
 :is(a,button):hover>.arrow{transform:translate(2px,-2px)}
 .menu-toggle,.mobile-nav{display:none}
-.hero{position:relative;min-height:100vh;min-height:100dvh;background:#151713;isolation:isolate;color:#fff;overflow:hidden}
+.hero{position:relative;min-height:100vh;min-height:100dvh;background:#151713;isolation:isolate;color:#fff;overflow:hidden;touch-action:pan-y pinch-zoom}
 .hero-photos,.hero-photo,.hero-shade{position:absolute;inset:0;width:100%;height:100%}
 .hero-photos{
   --radius:57vw;
@@ -248,7 +248,13 @@ dialog h2{font-size:44px;padding-right:16px}
 .bar-side:first-child{flex-direction:row-reverse}
 .bar-side i{width:7px;border-radius:2px;background:var(--lime);box-shadow:inset -2px 0 #93ab4c}
 .plate-legend{min-height:44px}
-.tour-photo{height:clamp(195px,38vh,340px);width:100%;object-fit:cover}
+.tour-window{position:relative;overflow:hidden;height:clamp(195px,38vh,340px);background:#20241d;touch-action:pan-y pinch-zoom}
+.tour-photo{position:absolute;inset:0;height:100%;width:100%;object-fit:cover;opacity:0;pointer-events:none}
+.tour-photo.current{opacity:1;z-index:1}
+.tour-caption p{line-height:1.55;color:#505548;margin:13px 0}
+.day-picker{position:relative;isolation:isolate}
+.day-picker.has-highlight::before{content:"";position:absolute;z-index:-1;top:3px;left:0;width:var(--day-width);height:var(--day-height);transform:translateX(var(--day-left));background:var(--ink);border-radius:5px;pointer-events:none}
+.day-picker.has-highlight button[aria-pressed=true]{background:transparent;border-color:transparent}
 @keyframes modal-in{from{opacity:0;transform:translateY(12px)}}
 .revealed{animation:arrive .6s cubic-bezier(.16,.74,.23,1) backwards}
 .program-card.revealed:nth-child(2){animation-delay:.08s}.program-card.revealed:nth-child(3){animation-delay:.16s}
@@ -259,13 +265,13 @@ dialog h2{font-size:44px;padding-right:16px}
 @media(max-width:400px){:root{--gutter:17px}.header-actions{gap:6px}.section-head{align-items:flex-start;flex-wrap:wrap}.section-head>.text-link{margin-top:5px}.section-note{max-width:none}.hero-actions{gap:13px}.class-row{grid-template-columns:60px 1fr auto}.class-book{padding:7px 10px}.day-picker button{padding:8px 9px}.hero-actions .button{font-size:13px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.ticker-track{animation:none}}
 @media(max-width:700px){
-  .hero-photos{--card-width:calc(var(--radius)*.685);--card-height:clamp(170px,49svh,520px);--tilt:-24deg}
-  [data-photo-entry] .orbit-card:nth-of-type(odd){display:none}
+  .hero-photos{--card-height:clamp(135px,29svh,300px);--tilt:-26deg}
   .hero-photo{object-position:50% 50%}
   .hero-shade{background:linear-gradient(0deg,#10130ff2 0%,#10130fad 36%,#10130f55 63%,transparent 84%)}
   .hero-caption{bottom:29px;font-size:12px;gap:8px}
   .hero-caption>span+span{padding-left:8px;font-size:12px}
   .club-link{font-size:13px}
+  dialog{margin:auto auto 0;max-width:100%;max-height:90dvh;border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom)}
 }
 @media(max-width:400px){
   h1{font-size:clamp(66px,21vw,84px)}
@@ -282,3 +288,76 @@ dialog h2{font-size:44px;padding-right:16px}
   .hero-caption,.hero-pagination{bottom:8px}
   .hero-photos{--card-height:47svh}
 }
+
+@media(prefers-reduced-motion:no-preference){
+  /* The type arrives within the same 2.5-second timeline as the front photograph. */
+  [data-photo-entry] h1>span{animation:headline-first var(--arrival-time) both}
+  [data-photo-entry] h1>em{animation:headline-last var(--arrival-time) both}
+  .hero-photo{transition:opacity .48s ease,scale .78s cubic-bezier(.2,.7,.25,1);scale:1.055}
+  .hero-photo.current,[data-photo-entry] .lead-window .hero-photo{scale:1}
+  .mobile-nav:not([hidden]){animation:menu-unfold .28s cubic-bezier(.18,.76,.28,1) both}
+  .mobile-nav:not([hidden]) a{animation:row-enter .32s both;--row-from:-12px}
+  .mobile-nav a:nth-child(2){animation-delay:30ms}
+  .mobile-nav a:nth-child(3){animation-delay:55ms}
+  .mobile-nav a:nth-child(4){animation-delay:80ms}
+  .section-head{position:relative}
+  .section-head.revealed{animation:none}
+  .section-head.revealed h2{animation:title-rise .72s cubic-bezier(.17,.75,.2,1) both}
+  .section-head.revealed::after{content:"";position:absolute;inset:auto 0 -10px;height:1px;background:currentColor;opacity:.19;transform-origin:left;animation:rule-draw .84s cubic-bezier(.15,.72,.25,1) both}
+  .program-card.revealed{animation:card-unfold .8s cubic-bezier(.18,.8,.23,1) backwards}
+  .program-card.revealed img{animation:photo-settle 1s cubic-bezier(.13,.7,.18,1) backwards}
+  .program-card.revealed .card-base{animation:arrive .56s .12s backwards}
+  .program-card.revealed .level-bars i.on{transform-origin:bottom;animation:bar-grow .35s .2s both}
+  .program-card.revealed .level-bars i.on:nth-child(2){animation-delay:.27s}
+  .program-card.revealed .level-bars i.on:nth-child(3){animation-delay:.34s}
+  .club-image img{transform:translateY(var(--photo-drift,0%)) scale(1.09)}
+  .club-copy.revealed h2{animation:title-rise .66s backwards}
+  .review-card.revealed{animation:none}
+  .review-card.revealed :is(.stars,p,.review-person){animation:arrive .48s cubic-bezier(.18,.7,.2,1) backwards}
+  .review-card.revealed p{animation-delay:.07s}
+  .review-card.revealed .review-person{animation-delay:.13s}
+  .review-dots button::after{scale:.6 1;transition:scale .28s ease,background .28s}
+  .review-dots button[aria-current=true]::after{scale:1 1}
+  .plans article.revealed{animation:card-unfold .65s cubic-bezier(.17,.8,.26,1) backwards}
+  .plans article.revealed:nth-child(2){animation-delay:.085s}
+  .day-picker.has-highlight::before{transition:transform .32s cubic-bezier(.19,.79,.16,1),width .32s}
+  .day-picker button{transition:color .2s,border-color .2s}
+  #classes.revealed{animation:none}
+  #classes.revealed .class-row{animation:row-enter .36s cubic-bezier(.15,.72,.25,1) backwards}
+  #classes.revealed .class-row:nth-child(2){animation-delay:40ms}
+  #classes.revealed .class-row:nth-child(3){animation-delay:80ms}
+  .tour-photo{transition:opacity .42s ease,transform .55s cubic-bezier(.21,.68,.23,1);transform:translateX(var(--tour-from,4%)) scale(1.08)}
+  .tour-photo.current{transform:none}
+  dialog[open] .dialog-content{animation:arrive .36s cubic-bezier(.18,.75,.24,1) backwards}
+  dialog[open]::backdrop{animation:veil-in .22s both}
+  dialog[data-closing]::backdrop{animation:veil-out .16s both}
+  .bar-side{--plate-entry:20px}
+  .bar-side:first-child{--plate-entry:-20px}
+  .bar-side i{animation:seat-plate .34s cubic-bezier(.2,.92,.3,1) both}
+  :is(.button,.class-book,.round-controls button,.small-nav button,.stepper button){transition:scale .18s,transform .22s,background-color .22s}
+  :is(.button,.class-book,.round-controls button,.small-nav button,.stepper button):active{scale:.96}
+}
+@media(max-width:700px) and (prefers-reduced-motion:no-preference){
+  dialog[open]{animation:sheet-in .36s cubic-bezier(.18,.82,.24,1) backwards}
+  .program-card.revealed:nth-child(n),.plans article.revealed:nth-child(n){animation-delay:0s}
+}
+@supports(animation-timeline:view()){
+  @media(prefers-reduced-motion:no-preference){
+    .hero{view-timeline-name:--hero-exit;view-timeline-axis:block}
+    html:not([data-photo-entry]) .hero-photos{animation:hero-drift linear both;animation-timeline:--hero-exit;animation-range:exit 0% exit 100%}
+  }
+}
+@keyframes headline-first{0%,68%{clip-path:inset(0 -8% 102% -8%);translate:0 .23em}94%,100%{clip-path:inset(-22% -8% -18% -8%);translate:0 0}}
+@keyframes headline-last{0%,73%{clip-path:inset(0 -8% 102% -8%);translate:0 .26em}100%{clip-path:inset(-22% -8% -18% -8%);translate:0 0}}
+@keyframes menu-unfold{from{clip-path:inset(0 0 90%);opacity:.35}to{clip-path:inset(0);opacity:1}}
+@keyframes title-rise{from{translate:0 .3em;clip-path:inset(0 -8% 95% -8%)}to{translate:0 0;clip-path:inset(-15% -8% -20% -8%)}}
+@keyframes rule-draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes card-unfold{from{clip-path:inset(12% 0 0 round 10px);translate:0 21px;opacity:.42}to{clip-path:inset(0 round 10px);translate:0 0;opacity:1}}
+@keyframes photo-settle{from{scale:1.09}to{scale:1}}
+@keyframes bar-grow{from{scale:1 .18}to{scale:1 1}}
+@keyframes row-enter{from{opacity:.2;translate:var(--row-from,12px) 0}to{opacity:1;translate:0 0}}
+@keyframes sheet-in{from{opacity:.75;transform:translateY(68px)}to{opacity:1;transform:none}}
+@keyframes veil-in{from{opacity:0}to{opacity:1}}
+@keyframes veil-out{from{opacity:1}to{opacity:0}}
+@keyframes seat-plate{from{opacity:.2;transform:translateX(var(--plate-entry))}to{opacity:1;transform:translateX(0)}}
+@keyframes hero-drift{from{transform:none}to{transform:translateY(8%) scale(1.045)}}
