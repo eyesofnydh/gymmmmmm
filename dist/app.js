@@ -3,16 +3,10 @@
 const $ = (selector, within = document) => within.querySelector(selector);
 const $$ = (selector, within = document) => [...within.querySelectorAll(selector)];
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-const assets = "assets/";
 const programs = [
-  { name: "Strength Lab", image: "lifting.webp", alt: "A lifter setting their hands on a loaded barbell", level: "Progressive", bars: 2, duration: 50, format: "Barbell training", intro: "Build your squat, bench, and deadlift with a coach watching your form. Your first session starts with an empty bar and a load that suits you.", session: "Warm-up, technique sets, a main lift, and accessory work.", group: 8 },
+  { name: "Strength Lab", image: "chalk.webp", alt: "A lifter chalking their hands beside the weight plates", level: "Progressive", bars: 2, duration: 50, format: "Barbell training", intro: "Build your squat, bench, and deadlift with a coach watching your form. Your first session starts with an empty bar and a load that suits you.", session: "Warm-up, technique sets, a main lift, and accessory work.", group: 8 },
   { name: "Engine Room", image: "conditioning.webp", alt: "An athlete driving battle ropes across the training floor", level: "High intensity", bars: 3, duration: 45, format: "Conditioning", intro: "Move between ropes, bikes, and short floor intervals. Your coach scales the work and recovery periods to match your pace.", session: "Movement prep, timed stations, and a guided cooldown.", group: 12 },
   { name: "Move Well", image: "mobility.webp", alt: "A coach guiding a member through a floor stretch", level: "All levels", bars: 1, duration: 40, format: "Mobility & control", intro: "Slow down and work on the ranges you use in training. Explore steady holds and controlled movement with a coach on the mat.", session: "Joint preparation, active mobility, and floor stretches.", group: 10 }
-];
-const slides = [
-  { name: "Barbell deadlift", amount: 120, unit: "KG" },
-  { name: "Rope intervals", amount: 30, unit: "SEC" },
-  { name: "Mobility flow", amount: 40, unit: "MIN" }
 ];
 const tour = [
   { name: "The barbell floor", image: "weightroom.webp", text: "Racks, free weights, and lifting platforms give each group a dedicated place to work.", alt: "Lifter on the free-weight floor" },
@@ -57,73 +51,47 @@ function countTo(node, end, start = 0, duration = 700) {
   node._frame = requestAnimationFrame(frame);
 }
 
-function playEntrance(replay = false) {
-  if (reducedMotion.matches || (!replay && (readSession("repform-entered") || location.hash))) return;
-  const intro = $("#entrance");
-  const ring = $("#ring");
-  let frameId, ended = false;
-  const filled = new Image();
-  filled.src = assets + "deadlift.webp";
-  ring.innerHTML = Array.from({length:18}, (_, i) => '<div class="ring-tile" style="--angle:' + (i * 20) + 'deg;--delay:' + (Math.min(i, 18 - i) * 17) + 'ms"><img alt="" src="assets/ring/' + String(i + 1).padStart(2,"0") + '.webp"></div>').join("");
-  intro.classList.remove("leaving","flying");
-  intro.hidden = false;
-  document.body.style.overflow = "hidden";
-  const outside = [$(".site-header"), $("main"), $("footer"), $(".skip-link")];
-  outside.forEach(el => el.inert = true);
-  const finish = () => {
-    if (ended) return;
-    ended = true;
-    cancelAnimationFrame(frameId);
-    clearTimeout(deadline);
-    intro.classList.add("leaving");
-    $(".hero").classList.remove("hero-arriving");
-    requestAnimationFrame(() => $(".hero").classList.add("hero-arriving"));
-    document.removeEventListener("keydown", onKey);
-    setTimeout(() => {
-      intro.hidden = true;
-      document.body.style.overflow = "";
-      outside.forEach(el => el.inert = false);
-      if (intro.contains(document.activeElement)) $(".brand").focus({preventScroll:true});
-      saveSession("repform-entered","1");
-      countTo($("#lift-value"), slides[currentSlide].amount);
-    }, reducedMotion.matches ? 0 : 420);
-  };
-  const onKey = event => { if (event.key === "Escape") finish(); };
-  document.addEventListener("keydown", onKey);
-  $("#skip-intro").onclick = finish;
-  const deadline = setTimeout(finish, 3800);
-  const began = performance.now();
-  function frame(now) {
-    const elapsed = now - began;
-    const ready = filled.complete && (document.readyState === "complete" || elapsed > 2100);
-    const t = Math.min(ready ? 1 : .94, elapsed / 1850);
-    const value = Math.min(100, Math.floor(t * 100));
-    $("#intro-count").textContent = value;
-    $(".intro-track i").style.transform = "scaleX(" + t + ")";
-    ring.style.transform = "rotateY(" + (-110 + 110 * (1 - Math.pow(1-t,1.45))) + "deg)";
-    $("#intro-status").textContent = value < 55 ? "Warming up the floor" : "Opening the club";
-    if (t >= 1) {
-      intro.classList.add("flying");
-      setTimeout(finish, 320);
-    } else frameId = requestAnimationFrame(frame);
-  }
-  frameId = requestAnimationFrame(frame);
-}
-
 const tickerItems = ["Strength training","Conditioning","Personal coaching","Mobility & recovery","Open gym"];
 const tickerChunk = '<div class="ticker-chunk">' + tickerItems.map(name => '<span>' + name.toUpperCase() + '<b>✳</b></span>').join("") + '</div>';
 $(".ticker-track").innerHTML = tickerChunk.repeat(4);
-let currentSlide = 0;
+const heroMedia = $(".hero-photos");
+const heroImages = $$(".hero-photo", heroMedia);
 const slideButtons = $$(".slide-bars button");
-slideButtons.forEach((btn, index) => btn.addEventListener("click", () => {
-  if (index === currentSlide) return;
-  currentSlide = index;
-  $$(".hero-photo").forEach((image, i) => image.classList.toggle("current", i === index));
-  slideButtons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+let requestedSlide = 0;
+
+function settleHero() {
+  heroMedia.classList.remove("arriving");
+}
+
+// Both transforms end at the stationary photo's exact size and position.
+heroMedia.addEventListener("animationend", event => {
+  if (event.animationName === "open-photo") settleHero();
+});
+if (reducedMotion.matches) settleHero();
+window.addEventListener("pagehide", settleHero, {once:true});
+
+const lead = heroImages[0];
+function showPreviewOnError() { lead.style.visibility = "hidden"; }
+lead.addEventListener("error", showPreviewOnError, {once:true});
+if (lead.complete && !lead.naturalWidth) showPreviewOnError();
+
+slideButtons.forEach((button, index) => button.addEventListener("click", async () => {
+  settleHero();
+  requestedSlide = index;
+  const photo = heroImages[index];
+  if (photo.dataset.src) {
+    photo.src = photo.dataset.src;
+    delete photo.dataset.src;
+  }
+  if (index !== 0) {
+    try { await photo.decode(); } catch { return; }
+  }
+  if (index !== requestedSlide) return;
+  heroImages.forEach((image, i) => image.classList.toggle("current", i === index));
+  slideButtons.forEach((item, i) => item.setAttribute("aria-pressed", String(i === index)));
   $("#slide-number").textContent = String(index + 1).padStart(2, "0");
-  $("#lift-name").textContent = slides[index].name;
-  $("#lift-unit").textContent = slides[index].unit;
-  countTo($("#lift-value"), slides[index].amount, Number($("#lift-value").textContent), 520);
+  $("#lift-name").textContent = programs[index].name;
+  countTo($("#lift-value"), programs[index].duration, Number($("#lift-value").textContent), 350);
 }));
 
 function closeMenu() {
@@ -182,7 +150,6 @@ function showTour(index = 0) {
   const photo = tour[tourIndex];
   openDialog(`<img class="tour-photo" src="assets/${photo.image}" alt="${photo.alt}"><div class="dialog-content"><div class="dialog-eyebrow">Club tour · ${tourIndex + 1} / ${tour.length}</div><h2 id="dialog-title">${photo.name}</h2><p>${photo.text}</p><div class="dialog-buttons"><button class="text-link" data-trial>Plan a visit ↗</button><div class="small-nav"><button aria-label="Previous club photo" data-tour-step="-1">‹</button><button aria-label="Next club photo" data-tour-step="1">›</button></div></div></div>`);
 }
-$("#tour-open").addEventListener("click", () => showTour());
 $("[data-tour]").addEventListener("click", () => showTour());
 
 let plateLoad = 60;
@@ -321,7 +288,7 @@ viewport.addEventListener("pointerup",endDrag);
 viewport.addEventListener("lostpointercapture",endDrag);
 for (const event of ["pointerenter","pointerleave","focusin","focusout"]) $(".reviews-inner").addEventListener(event, () => setTimeout(scheduleAutoplay,0));
 document.addEventListener("visibilitychange",scheduleAutoplay);
-reducedMotion.addEventListener("change", () => { autoOn = !reducedMotion.matches; scheduleAutoplay(); if (reducedMotion.matches && !$("#entrance").hidden) $("#skip-intro").click(); });
+reducedMotion.addEventListener("change", () => { autoOn = !reducedMotion.matches; scheduleAutoplay(); if (reducedMotion.matches) settleHero(); });
 
 const statsObserver = new IntersectionObserver(entries => entries.forEach(entry => {
   if (entry.isIntersecting) { countTo(entry.target, Number(entry.target.dataset.count)); statsObserver.unobserve(entry.target); }
@@ -341,7 +308,6 @@ function updateBend() {
   }
 }
 window.addEventListener("scroll", () => { if (!bendFrame) bendFrame = requestAnimationFrame(updateBend); },{passive:true});
-$("#replay-intro").addEventListener("click", () => { window.scrollTo({top:0,behavior:"instant"}); playEntrance(true); });
 const revealObserver = new IntersectionObserver(entries => {
   for (const entry of entries) {
     if (!entry.isIntersecting) continue;
@@ -350,4 +316,3 @@ const revealObserver = new IntersectionObserver(entries => {
   }
 },{threshold:.12});
 $$(".program-card,.club-copy,.schedule .section-head,.reviews-inner .section-head,.plans article").forEach(el => revealObserver.observe(el));
-playEntrance();

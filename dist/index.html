@@ -7,18 +7,12 @@
   <meta name="description" content="Explore Repform Athletic Club, a strength and conditioning club concept. Find a program, explore the training floor, and plan a trial session.">
   <title>Repform — Athletic Club</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/deadlift.webp" as="image" fetchpriority="high">
+  <link rel="preload" href="assets/lifting.webp" as="image" fetchpriority="high">
   <link rel="stylesheet" href="styles.css">
   <script defer src="app.js"></script>
 </head>
 <body>
   <a href="#main" class="skip-link">Skip to content</a>
-  <div id="entrance" class="entrance" hidden aria-label="Club photo entrance">
-    <div class="intro-top"><span class="intro-name">REPFORM<span>.</span></span><button id="skip-intro" type="button">Skip intro</button></div>
-    <div class="ring-stage" aria-hidden="true"><div class="ring-flight"><div class="ring" id="ring"></div></div></div>
-    <div class="intro-bottom"><div><span class="micro">REPFORM ATHLETIC CLUB</span><p id="intro-status">Warming up the floor</p></div><strong><span id="intro-count">0</span><small>%</small></strong></div>
-    <div class="intro-track"><i></i></div>
-  </div>
   <header class="site-header" id="top">
     <div class="header-inner">
       <a class="brand" href="#top" aria-label="Repform Athletic Club home"><img src="assets/mark.svg" alt=""><span>REPFORM<span class="brand-period">.</span></span></a>
@@ -29,33 +23,60 @@
   </header>
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-photos" aria-hidden="true"><img class="hero-photo current" src="assets/deadlift.webp" alt="" fetchpriority="high"><img class="hero-photo" src="assets/conditioning.webp" alt=""><img class="hero-photo" src="assets/mobility.webp" alt=""></div>
+      <div class="hero-photos arriving" aria-hidden="true">
+        <div class="photo-orbit">
+          <div class="lead-plane">
+            <div class="lead-window" style="--preview:url(data:image/webp;base64,UklGRuQDAABXRUJQVlA4INgDAACQFACdASpgAEAAPtFcpk4oJSMiKBgMcQAaCUytyrPBI+jfvr7+8V9svXT3tNmeLvZNk1mQpmVI3iIFYP/+QTFI//c57Awk/9qVM+gvomnmI66cMs49QWjv33zfj9wmRWCzylyiRCahpgAesj36D1314iR3h6utr1wCR34l0/OTWcd5gG7c5r+xXts/YFJJ0targ6QXSLs2Cqpc8HKJ/jQ8nE5cAIcWbSb9pkP8AAD+87qCsoOm+Wo7sM1CyT064Je/wacHLmJ1x9ameww+IoWiI5PC2i0UjMr+cFjq0d4xZUfT3hDVhVE8S0ScdBiyWHEVPryAzyAVJ21cycfsoxB0G0AiMpPITKzkvgHFGsm98BBd38pnT2S6ay4QyjGXYlVPql3RpDCPYoQbPEIG8dFuDvl4wWAX+FiFBcDKCnYj4SgfjZ6N9J3tQXBDQ1R/NqrEqqVnfqdvmhBAvMHHfjdIaENH0p7TYanqM5vjR3KinoWLJXLm7QdGqN1Xsq4vafY6CXxxzbuQl619cH2mWjFYb2Syx/5aJu1gOaY40LMcvQ4X5r+x9d9ssVwCkKJkyQPub1tlTfBs+eXP8jChwspRPvqVX5xKb/7W18kPoostkrHiVk77XMmEGFGQXTdnSMA1zhKR+/QF2lSzJWaJwX+ZdmjZwhZEPccnMnpC7AmPlzpLeMea2GjVY/OOCqEB0b+EJTpEcYrFhm2pvIADDlUQhHMgGMkVa1TUooknzCihDEbRqEc1G6MIBjxDvUlSJS5kvZaFBL425Esmf4irgbFph7l7YioVoJzCZdMAwL37PxEbG6MXWsYBB5gW2z+q2ZsqjICnkb6IdvTxBMuv+ocWDJm6iVp6eoiuBPCq8V4jzMqCL0NXF6aI7MTopk7QyeliPnvxBya0RKZJTvRlGK3cjMh44DakopZBoY5SCADKNMqmjHqA/QY4wA3RVTMcVOO3UasteNmS6YjXxkMxdUMobQOclgB0YTPF1D0fBtN9aOzqmm6seeulNHM0xY4OUgu/2mjGd6Y6wczrdIzfKGj/cFSwR2MdyawR9hgl8U/dh95fbK3TDiKBbv8C62KwpRncAIH5lLmDCIPv97xOXBpXOMTWgCIJXpfbUPozLa/XgynZdHTboQOw17PRZ7r8kTUpXmZqgzBuP2DY5PnGBOJ3foAzD4jRXVSU3cZn2iMNd34QlRtLoQ1LC2zM7yBFVeO2/JyqC2TEKBGmnyOjN830hspoUwH+jmtFPJ0WsnFEenjFkThvQbqKsjcehu3DxB1gQkXQXiu0MJucBQzOeIEyRtJ7L2lqMAA=)">
+              <img class="hero-photo current" src="assets/lifting.webp" width="1100" height="733" alt="" fetchpriority="high">
+            </div>
+          </div>
+            <i class="orbit-card" style="--angle:20deg;--cell:20% 0%"></i>
+            <i class="orbit-card" style="--angle:40deg;--cell:40% 0%"></i>
+            <i class="orbit-card" style="--angle:60deg;--cell:60% 0%"></i>
+            <i class="orbit-card" style="--angle:80deg;--cell:80% 0%"></i>
+            <i class="orbit-card" style="--angle:100deg;--cell:100% 0%"></i>
+            <i class="orbit-card" style="--angle:120deg;--cell:0% 50%"></i>
+            <i class="orbit-card" style="--angle:140deg;--cell:20% 50%"></i>
+            <i class="orbit-card" style="--angle:160deg;--cell:40% 50%"></i>
+            <i class="orbit-card" style="--angle:180deg;--cell:60% 50%"></i>
+            <i class="orbit-card" style="--angle:200deg;--cell:80% 50%"></i>
+            <i class="orbit-card" style="--angle:220deg;--cell:100% 50%"></i>
+            <i class="orbit-card" style="--angle:240deg;--cell:0% 100%"></i>
+            <i class="orbit-card" style="--angle:260deg;--cell:20% 100%"></i>
+            <i class="orbit-card" style="--angle:280deg;--cell:40% 100%"></i>
+            <i class="orbit-card" style="--angle:300deg;--cell:60% 100%"></i>
+            <i class="orbit-card" style="--angle:320deg;--cell:80% 100%"></i>
+            <i class="orbit-card" style="--angle:340deg;--cell:100% 100%"></i>
+        </div>
+        <img class="hero-photo" data-src="assets/conditioning.webp" width="1250" height="833" alt="">
+        <img class="hero-photo" data-src="assets/mobility.webp" width="1250" height="833" alt="">
+      </div>
       <div class="hero-shade"></div>
       <div class="hero-inner">
         <div class="hero-copy">
           <div class="eyebrow hero-eyebrow"><i></i> Strength &amp; conditioning club</div>
           <h1 id="hero-title"><span>EVERY REP</span><em>COUNTS<span>.</span></em></h1>
-          <p>Purpose-built training. Expert coaching.<br>A stronger you, one session at a time.</p>
-          <div class="hero-actions"><a href="#programs" class="button lime">Explore programs <span class="arrow" aria-hidden="true">↗</span></a><button type="button" class="tour-link" id="tour-open"><span class="play" aria-hidden="true">▶</span> Take a club tour</button></div>
+          <p>Lift with a coach, join a conditioning class,<br>or train on your own seven days a week.</p>
+          <div class="hero-actions"><a href="#programs" class="button lime">Explore programs <span class="arrow" aria-hidden="true">↗</span></a><a class="club-link" href="#club">See the club</a></div>
         </div>
         <div class="hero-pagination"><span class="page-number" id="slide-number">01</span><span class="page-total">/ 03</span><div class="slide-bars" role="group" aria-label="Hero photographs"><button aria-label="Show barbell deadlift" aria-pressed="true"></button><button aria-label="Show battle ropes" aria-pressed="false"></button><button aria-label="Show mobility training" aria-pressed="false"></button></div></div>
-        <div class="telemetry" aria-live="polite"><div class="tele-top"><span class="live-dot"></span> TRAINING SNAPSHOT <span class="tele-cross" aria-hidden="true">+</span></div><div class="tele-content"><span class="weight-glyph" aria-hidden="true"><i></i></span><div><span id="lift-name">BARBELL DEADLIFT</span><strong><b id="lift-value">120</b> <small id="lift-unit">KG</small></strong></div><div class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+        <div class="hero-caption" aria-live="polite"><span id="lift-name">Strength Lab</span><span><b id="lift-value">50</b> <small>min</small></span></div>
       </div>
     </section>
     <div class="ticker" aria-label="Strength training, conditioning, personal coaching, mobility and recovery, open gym"><div class="ticker-track" aria-hidden="true"></div></div>
     <section class="section programs" id="programs" aria-labelledby="program-title">
-      <div class="section-head"><div><div class="eyebrow"><i></i> Our programs</div><h2 id="program-title">Find your discipline<span>.</span></h2></div><button class="text-link" type="button" id="compare">Compare programs <span class="arrow" aria-hidden="true">↗</span></button></div>
+      <div class="section-head"><div><h2 id="program-title">Training programs<span>.</span></h2></div><button class="text-link" type="button" id="compare">Compare programs <span class="arrow" aria-hidden="true">↗</span></button></div>
       <div class="program-grid" id="program-grid"></div>
     </section>
     <section id="club" class="club-section" aria-labelledby="club-title">
-      <div class="club-image"><svg width="0" height="0" aria-hidden="true" class="clip-defs"><defs><clipPath id="club-bend" clipPathUnits="objectBoundingBox"><path id="bend-path" d="M0 0 Q.5 .04 1 0 L1 1 Q.5 .96 0 1 Z"/></clipPath></defs></svg><img src="assets/weightroom.webp" alt="An athlete setting up on the strength floor" loading="lazy"><button class="photo-tour" type="button" data-tour><span class="play" aria-hidden="true">▶</span> Tour the floor</button></div>
+      <div class="club-image"><svg width="0" height="0" aria-hidden="true" class="clip-defs"><defs><clipPath id="club-bend" clipPathUnits="objectBoundingBox"><path id="bend-path" d="M0 0 Q.5 .04 1 0 L1 1 Q.5 .96 0 1 Z"/></clipPath></defs></svg><img src="assets/weightroom.webp" alt="An athlete setting up on the strength floor" loading="lazy"><button class="photo-tour" type="button" data-tour>View club photos</button></div>
       <div class="club-copy"><div class="eyebrow"><i></i> The club</div><h2 id="club-title">Room to lift.<br>Space to move<span>.</span></h2><p>A dedicated barbell floor, a conditioning lane, and space to reset. Learn the lifts in a small group, then come back and work on them at your own pace.</p><div class="club-stats"><div><strong data-count="3">3</strong><span>Training zones</span></div><div><strong data-count="12">12</strong><span>Class size limit</span></div><div><strong data-count="7">7</strong><span>Days a week</span></div></div><button class="button outline-light" type="button" id="plate-open">Try the plate calculator <span aria-hidden="true">+</span></button></div>
     </section>
-    <section id="schedule" class="section schedule" aria-labelledby="schedule-title"><div class="section-head"><div><div class="eyebrow"><i></i> Weekly schedule</div><h2 id="schedule-title">On the floor<span>.</span></h2></div><p class="section-note">Find a time that fits.</p></div><div class="day-picker" role="group" aria-label="Choose a weekday"></div><div id="classes"></div></section>
+    <section id="schedule" class="section schedule" aria-labelledby="schedule-title"><div class="section-head"><div><h2 id="schedule-title">Weekly schedule<span>.</span></h2></div></div><div class="day-picker" role="group" aria-label="Choose a weekday"></div><div id="classes"></div></section>
     <section class="reviews-section" aria-labelledby="review-title"><div class="section reviews-inner"><div class="section-head"><div><div class="eyebrow"><i></i> Member reviews · Demo</div><h2 id="review-title">From the floor<span>.</span></h2></div><div class="review-summary"><span class="google-g" aria-hidden="true">G</span><div><strong id="review-score"></strong><span>Sample Google reviews</span></div></div></div><div class="review-viewport" tabindex="0" aria-label="Sample member reviews"><div class="review-track"></div></div><div class="review-controls"><div class="review-dots" aria-label="Choose review page"></div><div class="round-controls"><button id="review-play" type="button" aria-label="Pause review autoplay">Ⅱ</button><button id="review-prev" type="button" aria-label="Previous reviews">‹</button><button id="review-next" type="button" aria-label="Next reviews">›</button></div></div></div></section>
-    <section id="membership" class="section membership" aria-labelledby="membership-title"><div class="section-head"><div><div class="eyebrow"><i></i> Membership</div><h2 id="membership-title">Your way in<span>.</span></h2></div><p class="section-note">Start with a free trial. Choose your pace.</p></div><div class="plans"><article><div class="plan-top"><h3>Open gym</h3><span class="plan-price">₹1,800<small> / month</small></span></div><p>Independent training with full access to all three zones during open gym hours.</p><button type="button" class="text-link" data-trial="Open gym">Try open gym <span aria-hidden="true">↗</span></button></article><article class="coached-plan"><div class="plan-top"><h3>Coached club</h3><span class="plan-price">₹3,200<small> / month</small></span></div><p>Open gym access plus three coached sessions a week across all disciplines.</p><button type="button" class="text-link" data-trial="Coached club">Try a coached session <span aria-hidden="true">↗</span></button></article></div></section>
+    <section id="membership" class="section membership" aria-labelledby="membership-title"><div class="section-head"><div><h2 id="membership-title">Membership<span>.</span></h2></div><p class="section-note">Your first session is free.</p></div><div class="plans"><article><div class="plan-top"><h3>Open gym</h3><span class="plan-price">₹1,800<small> / month</small></span></div><p>Independent training with full access to all three zones during open gym hours.</p><button type="button" class="text-link" data-trial="Open gym">Try open gym <span aria-hidden="true">↗</span></button></article><article class="coached-plan"><div class="plan-top"><h3>Coached club</h3><span class="plan-price">₹3,200<small> / month</small></span></div><p>Open gym access plus three coached sessions a week across all disciplines.</p><button type="button" class="text-link" data-trial="Coached club">Try a coached session <span aria-hidden="true">↗</span></button></article></div></section>
   </main>
-  <footer><a class="brand" href="#top" aria-label="Back to top"><img src="assets/mark.svg" alt=""><span>REPFORM<span class="brand-period">.</span></span></a><span>Athletic club concept · Demo content</span><div class="footer-links"><button type="button" id="replay-intro">Replay entrance</button><a class="footer-top" href="#top">Back to top ↑</a></div></footer>
+  <footer><a class="brand" href="#top" aria-label="Back to top"><img src="assets/mark.svg" alt=""><span>REPFORM<span class="brand-period">.</span></span></a><span>Athletic club concept · Demo content</span><a class="footer-top" href="#top">Back to top ↑</a></footer>
   <dialog id="dialog" aria-labelledby="dialog-title"><button type="button" class="dialog-close" aria-label="Close dialog">×</button><div id="dialog-body"></div></dialog>
 </body>
 </html>
