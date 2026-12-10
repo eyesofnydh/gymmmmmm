@@ -32,6 +32,11 @@ html[data-photo-entry] .hero::after{opacity:0}
 .section-head>.section-note{max-width:220px}
 .word-mask{display:inline-block;vertical-align:bottom;overflow:clip;line-height:1.12;margin-bottom:-.11em;padding-inline-end:.035em}
 .word-mask>span{display:inline-block}
+.section-head h2>.word-mask,.facility-info h2>.word-mask,.footer-invite h2>.word-mask{color:inherit}
+.title-period{font:inherit;color:#94b929}
+.trainers .title-period,.facility-info .title-period,.club-footer .title-period{color:var(--lime)}
+.footer-wordmark{overflow:clip;padding-right:.08em}
+.footer-wordmark .word-mask{overflow:visible;padding-inline-end:0;margin:0;line-height:1.03}
 .motion-ready .section-head.revealed h2,.motion-ready .club-copy.revealed h2{animation:none}
 
 .programs{max-width:none}
@@ -133,7 +138,8 @@ html[data-photo-entry] .hero::after{opacity:0}
   .club-copy{padding:0}
 }
 @media(max-width:700px){
-  .scroll-cue{display:none}
+  .scroll-cue{display:grid;place-items:center;bottom:18px;width:28px;height:40px}
+  .scroll-cue span{display:none}
   .club-section{grid-template-columns:1fr;gap:25px;padding:42px var(--gutter)}
   .club-image{height:clamp(240px,65vw,360px)}
   .section-head h2,.club-copy h2,.footer-invite h2{font-size:clamp(45px,11.4vw,75px)}
