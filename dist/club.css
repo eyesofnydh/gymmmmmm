@@ -82,6 +82,12 @@ html[data-photo-entry] .hero::after{opacity:0}
 .facility-stage{height:clamp(410px,82svh,950px);position:relative;isolation:isolate;overflow:hidden}
 .facility-photo,.facility-shade{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 .facility-photo{object-fit:cover;object-position:50% 55%;filter:saturate(.79)}
+.facility-lane{display:none;position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;opacity:0}
+.facility-view{position:absolute;right:var(--gutter);bottom:30px;font:600 12px var(--mono);letter-spacing:.05em;text-transform:uppercase}
+.facility-view span+span{position:absolute;right:0;bottom:0;width:max-content;opacity:0}
+.facilities.floor-story{height:calc(115svh + var(--header-height));overflow:visible}
+.floor-story .facility-stage{position:sticky;top:var(--header-height);height:calc(88svh - var(--header-height))}
+.floor-story .facility-lane{display:block}
 .facility-shade{background:linear-gradient(0deg,#0a0c09d8 0%,#0a0c0955 37%,transparent 69%)}
 .facility-info{position:absolute;left:var(--gutter);bottom:clamp(35px,6vw,100px);right:var(--gutter)}
 .facility-info h2{font-size:clamp(62px,8.7vw,155px);margin:13px 0 24px}
@@ -157,6 +163,7 @@ html[data-photo-entry] .hero::after{opacity:0}
   .trainer-card img{object-position:50% 31%}
   .trainer-caption strong{font-size:43px}
   .facility-stage{height:72svh;min-height:370px}
+  .facility-view{bottom:16px}
   .facility-info h2{max-width:8ch}
   .footer-invite{align-items:flex-start;flex-direction:column;gap:21px}
   .footer-wordmark{font-size:26vw;margin-block:40px 20px}

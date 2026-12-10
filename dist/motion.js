@@ -163,12 +163,18 @@
     gsap.from(splitTitle(wordmark,true),{yPercent:102,stagger:.034,duration:.8,ease,
       scrollTrigger:{trigger:wordmark,start:"top 98%",once:true}});
 
-    const gallery = document.querySelector(".facility-stage");
-    const facility = gsap.timeline({scrollTrigger:{id:"floor-reveal",trigger:gallery,
-      start:"top 94%",end:"center 49%",scrub:.42}});
-    facility.fromTo(gallery,{clipPath:"inset(9% 10% 8% round 16px)"},{clipPath:"inset(0% 0% 0% round 0px)",ease:"none"},0)
-      .fromTo(".facility-photo",{scale:1.17,yPercent:-3},{scale:1,yPercent:0,ease:"none"},0)
-      .fromTo(".facility-info",{y:32},{y:0,ease:"none"},0);
+    const floor = document.querySelector(".facilities");
+    const gallery = floor.querySelector(".facility-stage");
+    floor.classList.add("floor-story");
+    restorers.push(() => floor.classList.remove("floor-story"));
+    const facility = gsap.timeline({defaults:{ease:"none"},scrollTrigger:{id:"floor-reveal",trigger:floor,
+      start:"top 92%",end:"bottom 75%",scrub:.35}});
+    facility.fromTo(gallery,{clipPath:"inset(9% 10% 8% round 16px)"},{clipPath:"inset(0% 0% 0% round 0px)",duration:1},0)
+      .fromTo(".facility-photo",{scale:1.17,yPercent:-3},{scale:1,yPercent:0,duration:1.4},0)
+      .fromTo(".facility-info",{y:32},{y:0,duration:1},0)
+      .fromTo(".facility-lane",{opacity:0,scale:1.06},{opacity:1,scale:1,duration:.45},1.2)
+      .to(".facility-view span:first-child",{opacity:0,duration:.15},1.22)
+      .to(".facility-view span:last-child",{opacity:1,duration:.2},1.4);
     gsap.to(".club-copy .eyebrow i",{scaleX:1.8,transformOrigin:"left",ease:"none",
       scrollTrigger:{trigger:".club-copy",start:"top bottom",end:"center center",scrub:true}});
     gsap.fromTo(".club-copy h2",{y:18},{y:-8,ease:"none",
@@ -220,5 +226,26 @@
         else link.removeAttribute("aria-current");
       })});
   }
-  document.fonts.ready.then(()=>ScrollTrigger.refresh());
+  // A new pin adds document height. Resolve an incoming section link against that final layout.
+  const incoming = location.hash;
+  const arrival = new AbortController();
+  for (const event of ["wheel","pointerdown","touchstart","keydown","hashchange"]) {
+    window.addEventListener(event,()=>arrival.abort(),{passive:true,once:true,signal:arrival.signal});
+  }
+  const loaded = document.readyState === "complete" ? Promise.resolve() :
+    new Promise(resolve=>window.addEventListener("load",resolve,{once:true}));
+  Promise.all([document.fonts.ready,loaded]).then(() => requestAnimationFrame(() => {
+    ScrollTrigger.refresh();
+    const target = incoming && incoming === location.hash && document.getElementById(incoming.slice(1));
+    const direct = performance.getEntriesByType("navigation")[0]?.type === "navigate";
+    if (direct && target && !arrival.signal.aborted) {
+      const y = target === programSection && programPin ? programPin.start :
+        scrollY + target.getBoundingClientRect().top - headerOffset();
+      if (smoothScroll) {
+        smoothScroll.resize();
+        smoothScroll.scrollTo(y,{immediate:true});
+      } else window.scrollTo({top:y,behavior:"instant"});
+    }
+    arrival.abort();
+  }));
 })();

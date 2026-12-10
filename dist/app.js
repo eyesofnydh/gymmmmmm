@@ -204,7 +204,14 @@ $("#program-grid").innerHTML = programs.map((p,i) => `
   </button>`).join("");
 function showProgram(index) {
   const p = programs[index];
-  openDialog(`<img class="dialog-image" src="assets/${p.image}" alt="${p.alt}"><div class="dialog-content"><div class="dialog-eyebrow">${p.format}</div><h2 id="dialog-title">${p.name}</h2><p>${p.intro}</p><dl class="details-list"><div><dt>Training level</dt><dd>${p.level}</dd></div><div><dt>Session</dt><dd>${p.duration} min · Up to ${p.group}</dd></div></dl><h3>Your first session</h3><p>${p.session}</p><button class="button lime" data-program-trial="${index}">Try this program ↗</button></div>`);
+  const share = new URL("https://wa.me/");
+  share.searchParams.set("text", `${p.name} at Repform · ${p.duration} min of ${p.format.toLowerCase()}. ${p.session}`);
+  openDialog(`<img class="dialog-image" src="assets/${p.image}" alt="${p.alt}"><div class="dialog-content">
+    <div class="dialog-eyebrow">${p.format}</div><h2 id="dialog-title">${p.name}</h2><p>${p.intro}</p>
+    <dl class="details-list"><div><dt>Training level</dt><dd>${p.level}</dd></div><div><dt>Session</dt><dd>${p.duration} min · Up to ${p.group}</dd></div></dl>
+    <h3>Your first session</h3><p>${p.session}</p>
+    <div class="dialog-buttons"><button class="button lime" data-program-trial="${index}">Try this program ↗</button>
+    <a class="text-link" href="${share.href}" target="_blank" rel="noopener noreferrer">Share on WhatsApp ↗</a></div></div>`);
 }
 $("#program-grid").addEventListener("click", e => { const card = e.target.closest("[data-program]"); if (card) showProgram(Number(card.dataset.program)); });
 $("#compare").addEventListener("click", () => openDialog(`<div class="dialog-content"><div class="dialog-eyebrow">Training programs</div><h2 id="dialog-title">Compare disciplines.</h2><div class="comparison">${programs.map((p,i) => `<article><h3>${p.name}</h3><p>${p.level} · ${p.duration} minutes · Up to ${p.group} people</p><p>${p.session}</p><button class="text-link" data-details="${i}">Program details ↗</button></article>`).join("")}</div></div>`));
