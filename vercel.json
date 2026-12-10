@@ -1,4 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "outputDirectory": "dist"
+  "buildCommand": "node scripts/build.mjs",
+  "outputDirectory": "dist",
+  "redirects": [
+    { "source": "/dist", "destination": "/", "permanent": true },
+    { "source": "/dist/index.html", "destination": "/", "permanent": true }
+  ]
 }

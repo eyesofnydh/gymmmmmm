@@ -96,9 +96,14 @@ document.addEventListener("keydown", event => {
 });
 
 const lead = heroImages[0];
-function showPreviewOnError() { lead.style.visibility = "hidden"; }
-lead.addEventListener("error", showPreviewOnError, {once:true});
-if (lead.complete && !lead.naturalWidth) showPreviewOnError();
+function recoverLeadPhoto() {
+  const fallback = new URL("assets/images/lifting.jpg", document.baseURI).href;
+  if (lead.src !== fallback) lead.src = fallback;
+  else lead.style.visibility = "hidden";
+}
+lead.addEventListener("error", recoverLeadPhoto);
+lead.addEventListener("load", () => lead.style.removeProperty("visibility"));
+if (lead.complete && !lead.naturalWidth) recoverLeadPhoto();
 
 async function selectHeroSlide(index) {
   settleHero();
@@ -198,7 +203,7 @@ function levelBars(level) {
 }
 $("#program-grid").innerHTML = programs.map((p,i) => `
   <button type="button" class="program-card" data-program="${i}" aria-label="Explore ${p.name}">
-    <img src="assets/${p.image}" alt="${p.alt}" loading="lazy">
+    <img src="assets/images/${p.image}" alt="${p.alt}" loading="lazy">
     <span class="card-tag">${levelBars(p.bars)} ${p.level}</span>
     <span class="card-base"><span><strong>${p.name}</strong><span class="card-meta">${p.format} · ${p.duration} min</span></span><span class="card-open" aria-hidden="true">↗</span></span>
   </button>`).join("");
@@ -206,7 +211,7 @@ function showProgram(index) {
   const p = programs[index];
   const share = new URL("https://wa.me/");
   share.searchParams.set("text", `${p.name} at Repform · ${p.duration} min of ${p.format.toLowerCase()}. ${p.session}`);
-  openDialog(`<img class="dialog-image" src="assets/${p.image}" alt="${p.alt}"><div class="dialog-content">
+  openDialog(`<img class="dialog-image" src="assets/images/${p.image}" alt="${p.alt}"><div class="dialog-content">
     <div class="dialog-eyebrow">${p.format}</div><h2 id="dialog-title">${p.name}</h2><p>${p.intro}</p>
     <dl class="details-list"><div><dt>Training level</dt><dd>${p.level}</dd></div><div><dt>Session</dt><dd>${p.duration} min · Up to ${p.group}</dd></div></dl>
     <h3>Your first session</h3><p>${p.session}</p>
@@ -217,7 +222,7 @@ $("#program-grid").addEventListener("click", e => { const card = e.target.closes
 $("#compare").addEventListener("click", () => openDialog(`<div class="dialog-content"><div class="dialog-eyebrow">Training programs</div><h2 id="dialog-title">Compare disciplines.</h2><div class="comparison">${programs.map((p,i) => `<article><h3>${p.name}</h3><p>${p.level} · ${p.duration} minutes · Up to ${p.group} people</p><p>${p.session}</p><button class="text-link" data-details="${i}">Program details ↗</button></article>`).join("")}</div></div>`));
 function showTour() {
   const first = tour[0];
-  openDialog(`<div class="tour-window">${tour.map((photo,i) => `<img class="tour-photo${i === 0 ? " current" : ""}" src="assets/${photo.image}" alt="${photo.alt}" aria-hidden="${i !== 0}">`).join("")}</div><div class="dialog-content"><div class="tour-caption" aria-live="polite"><div class="dialog-eyebrow">Club tour · 1 / ${tour.length}</div><h2 id="dialog-title">${first.name}</h2><p>${first.text}</p></div><div class="dialog-buttons"><button class="text-link" data-trial>Plan a visit ↗</button><div class="small-nav"><button aria-label="Previous club photo" data-tour-step="-1">‹</button><button aria-label="Next club photo" data-tour-step="1">›</button></div></div></div>`);
+  openDialog(`<div class="tour-window">${tour.map((photo,i) => `<img class="tour-photo${i === 0 ? " current" : ""}" src="assets/images/${photo.image}" alt="${photo.alt}" aria-hidden="${i !== 0}">`).join("")}</div><div class="dialog-content"><div class="tour-caption" aria-live="polite"><div class="dialog-eyebrow">Club tour · 1 / ${tour.length}</div><h2 id="dialog-title">${first.name}</h2><p>${first.text}</p></div><div class="dialog-buttons"><button class="text-link" data-trial>Plan a visit ↗</button><div class="small-nav"><button aria-label="Previous club photo" data-tour-step="-1">‹</button><button aria-label="Next club photo" data-tour-step="1">›</button></div></div></div>`);
   const windowEl = $(".tour-window", dialog);
   const photos = $$(".tour-photo", windowEl);
   const caption = $(".tour-caption", dialog);
@@ -249,7 +254,7 @@ const trainers = [
 const trainerGrid = $("#trainer-grid");
 trainerGrid.innerHTML = trainers.map((coach,i) => `
   <button class="trainer-card" data-coach="${i}" type="button" aria-label="Meet ${coach.name}, ${coach.specialty} coach">
-    <img src="assets/${coach.image}" width="720" height="900" alt="" loading="lazy">
+    <img src="assets/images/${coach.image}" width="720" height="900" alt="" loading="lazy">
     <span class="trainer-shade"></span><span class="trainer-light"></span>
     <span class="trainer-caption"><small>${coach.specialty} coach</small><strong>${coach.name}</strong><span class="trainer-program">${programs[coach.program].name}</span></span>
     <span class="profile-plus" aria-hidden="true">+</span>
@@ -258,7 +263,7 @@ trainerGrid.addEventListener("click", event => {
   const card = event.target.closest("[data-coach]");
   if (!card) return;
   const coach = trainers[Number(card.dataset.coach)];
-  openDialog(`<img class="dialog-image coach-portrait" src="assets/${coach.image}" alt=""><div class="dialog-content"><div class="dialog-eyebrow">${coach.specialty} coach · Sample profile</div><h2 id="dialog-title">${coach.name}</h2><p>${coach.approach}</p><dl class="details-list"><div><dt>Program</dt><dd>${programs[coach.program].name}</dd></div><div><dt>Session length</dt><dd>${programs[coach.program].duration} minutes</dd></div></dl><button type="button" class="button lime" data-program-trial="${coach.program}">Try this session ↗</button></div>`);
+  openDialog(`<img class="dialog-image coach-portrait" src="assets/images/${coach.image}" alt=""><div class="dialog-content"><div class="dialog-eyebrow">${coach.specialty} coach · Sample profile</div><h2 id="dialog-title">${coach.name}</h2><p>${coach.approach}</p><dl class="details-list"><div><dt>Program</dt><dd>${programs[coach.program].name}</dd></div><div><dt>Session length</dt><dd>${programs[coach.program].duration} minutes</dd></div></dl><button type="button" class="button lime" data-program-trial="${coach.program}">Try this session ↗</button></div>`);
 });
 
 let plateLoad = 60;

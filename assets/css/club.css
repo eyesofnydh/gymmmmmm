@@ -14,7 +14,7 @@ html.lenis{scroll-behavior:auto}
 .scroll-cue{position:absolute;bottom:27px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.06em}
 .scroll-cue i{position:relative;height:24px;width:1px;background:#ffffff54;overflow:hidden}
 .scroll-cue i::after{content:"";position:absolute;inset:0;background:var(--lime)}
-.hero::after{content:"";position:absolute;inset:0;background-image:url(assets/grain.png);background-size:96px;opacity:.045;pointer-events:none;z-index:-1}
+.hero::after{content:"";position:absolute;inset:0;background-image:url(../images/grain.png);background-size:96px;opacity:.045;pointer-events:none;z-index:-1}
 html[data-photo-entry] .hero::after{opacity:0}
 .hero-eyebrow i{transform-origin:left}
 
@@ -121,7 +121,7 @@ html[data-photo-entry] .hero::after{opacity:0}
   .scroll-cue i::after{animation:scroll-mark 2.1s ease-in-out infinite}
   [data-photo-entry] .hero-copy p{animation:hero-support var(--arrival-time) both}
   [data-photo-entry] .hero-actions{animation:hero-action var(--arrival-time) both}
-  [data-photo-entry] .brand img{animation:brand-reveal var(--arrival-time) both}
+  [data-photo-entry] .brand-mark{animation:brand-reveal var(--arrival-time) both}
   .trainer-card.revealed{animation:card-unfold .72s var(--ease-out) backwards}
   .trainer-card.revealed img{animation:photo-settle .94s var(--ease-out) backwards}
   .trainer-card.revealed .trainer-caption strong{animation:arrive .55s .1s backwards}
