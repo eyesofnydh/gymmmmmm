@@ -60,15 +60,18 @@ const slideButtons = $$(".slide-bars button");
 let requestedSlide = 0;
 
 function settleHero() {
-  heroMedia.classList.remove("arriving");
+  document.documentElement.removeAttribute("data-photo-entry");
 }
 
-// Both transforms end at the stationary photo's exact size and position.
+// The animated card and the resting hero share one image and the same final bounds.
 heroMedia.addEventListener("animationend", event => {
   if (event.animationName === "open-photo") settleHero();
 });
 if (reducedMotion.matches) settleHero();
 window.addEventListener("pagehide", settleHero, {once:true});
+document.addEventListener("keydown", event => {
+  if (event.key === "Tab" || event.key === "Escape") settleHero();
+});
 
 const lead = heroImages[0];
 function showPreviewOnError() { lead.style.visibility = "hidden"; }
