@@ -408,3 +408,22 @@ dialog:has(#trial-panel){background:var(--canvas);height:min(600px,90dvh);overfl
   .trial-step{animation:trial-arrive .34s var(--ease-out) both}
   @keyframes trial-arrive{from{opacity:.2;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 }
+
+.profile-cover{background:var(--panel);overflow:hidden;height:clamp(96px,20dvh,172px)}
+.profile-cover img{display:block;width:100%;height:100%;object-fit:cover}
+.profile-cover .coach-portrait{object-position:50% 12%}
+.profile-step>p{color:var(--caption);line-height:1.5}
+.profile-step h3{font:550 18px var(--body);margin-bottom:6px}
+.session-picker{border:0;padding:0;margin:22px 0 15px;min-width:0}
+.session-picker legend{font-weight:600;margin-bottom:10px;padding:0}
+.session-picker button{width:100%;display:grid;grid-template-columns:1fr auto auto;gap:16px;align-items:center;text-align:left;background:transparent;border-top:1px solid var(--hairline);padding:12px 3px;min-height:46px}
+.session-picker button:last-child{border-bottom:1px solid var(--hairline)}
+.session-picker strong{font-weight:500;font-variant-numeric:tabular-nums}
+.session-picker button span:last-child{color:var(--lime)}
+.session-picker button:is(:hover,:focus-visible){background:#20231a}
+
+dialog[open]:has(.profile-cover){display:flex;flex-direction:column;overflow:hidden}
+dialog:has(.profile-cover) #dialog-body{display:flex;flex-direction:column;min-height:0;height:100%}
+.profile-cover{flex:none}
+.profile-cover + #trial-panel{flex:1;overflow-y:auto;overscroll-behavior:contain}
+@media(max-height:480px){.profile-cover{height:64px}}

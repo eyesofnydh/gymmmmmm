@@ -203,8 +203,9 @@ dialog.addEventListener("click", event => {
 });
 function containDialogWheel(event) {
   if (!dialog.open || event.ctrlKey || event.target.closest?.("select")) return;
-  const atTop = dialog.scrollTop <= 0;
-  const atBottom = dialog.scrollTop + dialog.clientHeight >= dialog.scrollHeight - 1;
+  const scroller = event.target.closest?.(".profile-cover + #trial-panel") || dialog;
+  const atTop = scroller.scrollTop <= 0;
+  const atBottom = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1;
   if (onDialogBackdrop(event) || (event.deltaY < 0 && atTop) || (event.deltaY > 0 && atBottom)) {
     event.preventDefault();
   }
@@ -230,19 +231,29 @@ $("#program-grid").innerHTML = programs.map((p,i) => `
     </span>
     <span class="card-tag">${levelBars(p.bars)} ${p.level}</span>
   </button>`).join("");
-function showProgram(index) {
+function sessionPicker(index) {
+  const sessions = weeklyClasses.filter(c => c.program === index).sort((a,b) => upcoming(a)-upcoming(b)).slice(0,3);
+  const rows = sessions.map(c => `<button type="button" data-program-trial="${index}" data-class-id="${c.id}">
+    <span>${sessionDate.format(upcoming(c))}</span><strong>${c.time} IST</strong><span aria-hidden="true">↗</span></button>`);
+  return `<fieldset class="session-picker"><legend>Choose a free trial session</legend>${rows.join("")}</fieldset>`;
+}
+function openProfile(image, alt, content, trigger, portrait = false) {
+  openDialog(`<div class="trial-cover profile-cover"><img class="${portrait ? "coach-portrait" : ""}" src="assets/images/${image}" alt="${alt}"></div>
+    <div id="trial-panel"><div class="trial-step profile-step">${content}</div></div>`, trigger);
+}
+function showProgram(index, trigger = document.activeElement) {
   const p = programs[index];
   const share = new URL("https://wa.me/");
   share.searchParams.set("text", `${p.name} at Repform · ${p.duration} min of ${p.format.toLowerCase()}. ${p.session}`);
-  openDialog(`<img class="dialog-image" src="assets/images/${p.image}" alt="${p.alt}"><div class="dialog-content">
+  openProfile(p.image, p.alt, `
     <div class="dialog-eyebrow">${p.format}</div><h2 id="dialog-title">${p.name}</h2><p>${p.intro}</p>
     <dl class="details-list"><div><dt>Training level</dt><dd>${p.level}</dd></div><div><dt>Session</dt><dd>${p.duration} min · ${p.group === 1 ? "One-to-one" : "Up to " + p.group + " people"}</dd></div></dl>
     <h3>Your first session</h3><p>${p.session}</p>
-    <div class="dialog-buttons"><button class="button lime" data-program-trial="${index}">Try this program ↗</button>
-    <a class="text-link" href="${share.href}" target="_blank" rel="noopener noreferrer">Share on WhatsApp ↗</a></div></div>`);
+    ${sessionPicker(index)}
+    <a class="text-link" href="${share.href}" target="_blank" rel="noopener noreferrer">Share on WhatsApp ↗</a>`, trigger);
 }
-$("#program-grid").addEventListener("click", e => { const card = e.target.closest("[data-program]"); if (card) showProgram(Number(card.dataset.program)); });
-$("#compare").addEventListener("click", () => openDialog(`<div class="dialog-content"><div class="dialog-eyebrow">Training programs</div><h2 id="dialog-title">Compare programs.</h2><div class="comparison">${programs.map((p,i) => `<article><h3>${p.name}</h3><p>${p.level} · ${p.duration} minutes · ${p.group === 1 ? "One-to-one" : "Up to " + p.group + " people"}</p><p>${p.session}</p><button class="text-link" data-details="${i}">Program details ↗</button></article>`).join("")}</div></div>`));
+$("#program-grid").addEventListener("click", e => { const card = e.target.closest("[data-program]"); if (card) showProgram(Number(card.dataset.program), card); });
+$("#compare").addEventListener("click", event => openDialog(`<div class="dialog-content"><div class="dialog-eyebrow">Training programs</div><h2 id="dialog-title">Compare programs.</h2><div class="comparison">${programs.map((p,i) => `<article><h3>${p.name}</h3><p>${p.level} · ${p.duration} minutes · ${p.group === 1 ? "One-to-one" : "Up to " + p.group + " people"}</p><p>${p.session}</p><button class="text-link" data-details="${i}">Program details ↗</button></article>`).join("")}</div></div>`, event.currentTarget));
 function showTour() {
   const first = tour[0];
   openDialog(`<div class="tour-window">${tour.map((photo,i) => `<img class="tour-photo${i === 0 ? " current" : ""}" src="assets/images/${photo.image}" alt="${photo.alt}" aria-hidden="${i !== 0}">`).join("")}</div><div class="dialog-content"><div class="tour-caption" aria-live="polite"><div class="dialog-eyebrow">Club tour · 1 / ${tour.length}</div><h2 id="dialog-title">${first.name}</h2><p>${first.text}</p></div><div class="dialog-buttons"><button class="text-link" data-trial>Plan a visit ↗</button><div class="small-nav"><button aria-label="Previous club photo" data-tour-step="-1">‹</button><button aria-label="Next club photo" data-tour-step="1">›</button></div></div></div>`);
@@ -287,7 +298,7 @@ trainerGrid.addEventListener("click", event => {
   const card = event.target.closest("[data-coach]");
   if (!card) return;
   const coach = trainers[Number(card.dataset.coach)];
-  openDialog(`<img class="dialog-image coach-portrait" src="assets/images/${coach.image}" alt=""><div class="dialog-content"><div class="dialog-eyebrow">${coach.specialty} coach · Sample profile</div><h2 id="dialog-title">${coach.name}</h2><p>${coach.approach}</p><dl class="details-list"><div><dt>Program</dt><dd>${programs[coach.program].name}</dd></div><div><dt>Session length</dt><dd>${programs[coach.program].duration} minutes</dd></div></dl><button type="button" class="button lime" data-program-trial="${coach.program}">Try this session ↗</button></div>`);
+  openProfile(coach.image, "", `<div class="dialog-eyebrow">${coach.specialty} coach · Sample profile</div><h2 id="dialog-title">${coach.name}</h2><p>${coach.approach}</p><dl class="details-list"><div><dt>Program</dt><dd>${programs[coach.program].name}</dd></div><div><dt>Session length</dt><dd>${programs[coach.program].duration} minutes</dd></div></dl>${sessionPicker(coach.program)}`, card, true);
 });
 
 let plateLoad = 60;
@@ -381,6 +392,7 @@ function showTrial(plan = "", programIndex = null, sessionId = null, trigger = d
     panel.innerHTML = `<div class="trial-step"><div class="dialog-eyebrow">Free trial · Demo</div>
       <h2 id="dialog-title" tabindex="-1">${title}<span>.</span></h2>${content}</div>`;
     dialog.scrollTop = 0;
+    panel.scrollTop = 0;
     $("#dialog-title").focus({preventScroll:true});
   }
   renderStep("Plan your visit", `<form id="trial-form">
@@ -399,7 +411,7 @@ function showTrial(plan = "", programIndex = null, sessionId = null, trigger = d
       <dl class="details-list"><div><dt>Membership</dt><dd>${membership}</dd></div><div><dt>Session length</dt><dd>${programs[c.program].duration} minutes</dd></div></dl>
       <p class="form-note">Saved in this tab. Bring training shoes and a water bottle for your first visit.</p>
       <div class="dialog-buttons"><button type="button" class="button lime" data-done>Done</button><button type="button" class="text-link" data-edit-trial>Edit plan</button></div>`);
-    $("[data-edit-trial]").onclick = () => showTrial(membership,null,c.id);
+    $("[data-edit-trial]").onclick = () => showTrial(membership,programIndex,c.id);
   });
 }
 document.addEventListener("click", e => {
@@ -412,7 +424,7 @@ document.addEventListener("click", e => {
     showTrial(d.trial || prior?.membership || "", null, prior?.classId, button);
   }
   if ("session" in d) showTrial("",null,d.session,button);
-  if ("programTrial" in d) showTrial("",Number(d.programTrial));
+  if ("programTrial" in d) showTrial("",Number(d.programTrial),d.classId);
   if ("details" in d) showProgram(Number(d.details));
   if ("load" in d) { plateLoad = Math.min(220,Math.max(20,plateLoad + Number(d.load))); updateBar(); }
   if ("done" in d) closeDialog();
