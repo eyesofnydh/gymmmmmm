@@ -436,3 +436,26 @@ dialog:has(.profile-cover) #dialog-body{display:flex;flex-direction:column;min-h
 .compare-choice>span:last-child,.compare-back{color:var(--lime)}
 .compare-choice:is(:hover,:focus-visible){background:#20231a}
 .compare-back{margin-bottom:18px}
+
+dialog:has(.walkthrough){position:fixed;inset:0;margin:0;width:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;padding:0;border:0;border-radius:0;background:var(--canvas);scrollbar-gutter:auto}
+dialog:has(.walkthrough) #dialog-body,.walkthrough{height:100%}
+dialog:has(.walkthrough) .dialog-close{top:max(18px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));width:44px;height:44px}
+.walkthrough{position:relative;isolation:isolate;color:var(--paper);overflow:hidden}
+.walk-scene,.walk-scene::after{position:absolute;inset:0}
+.walk-scene{z-index:-1;background:#1b1e17}
+.walk-scene::after{content:"";z-index:2;background:linear-gradient(180deg,#080909a8,transparent 27%,transparent 55%,#060706eb)}
+.walk-header,.walk-caption,.walk-trial{position:absolute;left:max(var(--gutter),env(safe-area-inset-left))}
+.walk-header{top:max(18px,env(safe-area-inset-top));display:flex;align-items:center;gap:16px;font:600 12px var(--mono);text-transform:uppercase}
+.walk-header button{background:#111710d9;color:white;border:1px solid #c3c8b3;border-radius:2px;padding:0 16px;height:44px}
+.walk-header button:disabled{visibility:hidden}
+.walk-markers button{position:absolute;top:39%;left:57%;display:flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;border-radius:32px;background:var(--lime);color:var(--ink);font:650 14px var(--body);min-height:44px;box-shadow:0 3px 18px #0005}
+.walk-markers button::before{content:"↗";display:grid;place-items:center;width:33px;height:33px;border:1px solid #161c16;border-radius:50%;font-size:18px}
+.walk-markers button+button{top:56%;left:18%}
+.walk-caption{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 48px);right:var(--gutter)}
+.walk-caption .eyebrow{color:var(--lime)}
+.walk-caption h2{font:470 clamp(35px,5.6vw,88px)/1.02 var(--body);letter-spacing:-.065em;text-transform:none;margin:8px 0}
+.walk-caption h2:focus{outline:none}
+.walk-caption p{max-width:53ch;color:#f4f5ee;line-height:1.45}
+.walk-trial{bottom:max(12px,env(safe-area-inset-bottom));min-height:44px;color:var(--lime)}
+@media(max-width:700px){.walk-markers button{top:31%;left:auto;right:7%}.walk-markers button+button{top:50%;left:7%;right:auto}}
+@media(max-height:480px){.walk-markers button{top:22%;left:60%}.walk-markers button+button{top:43%;left:32%}.walk-caption p{display:none}.walk-caption h2{font-size:32px}}

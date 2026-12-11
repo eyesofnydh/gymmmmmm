@@ -10,6 +10,7 @@ const programs = [
   { name: "Personal training", image: "coaching.webp", alt: "A trainer helping a member use suspension straps", level: "All levels", bars: 2, duration: 60, format: "One-to-one", intro: "Work with a trainer on your own goals. Tell them about the time you have and the exercises you enjoy, then build a routine together.", session: "Meet your trainer, go through a few movements and leave with a plan for your next workout.", group: 1 }
 ];
 const tour = [
+  { name: "The gym floor", image: "facility-wide.webp", text: "Step inside and choose an area to explore.", alt: "Wide view across the training floor" },
   { name: "The barbell floor", image: "weightroom.webp", text: "Racks, free weights, and lifting platforms give each group a dedicated place to work.", alt: "Lifter on the free-weight floor" },
   { name: "The cardio area", image: "floor.webp", text: "Use the bikes for a warm-up or join a group circuit on the ropes and mats.", alt: "A row of air bikes inside the gym" },
   { name: "The stretching area", image: "mobility.webp", text: "Roll out a mat for a guided stretch or a few quiet minutes after your workout.", alt: "A trainer working with a member on a seated stretch" }
@@ -270,29 +271,50 @@ function chooseComparedProgram(index) {
     <h2 id="dialog-title" tabindex="-1">${p.name}<span>.</span></h2><p>${p.session}</p>${sessionPicker(index)}`, $("#compare"));
   $("#dialog-title").focus({preventScroll:true});
 }
-function showTour() {
-  const first = tour[0];
-  openDialog(`<div class="tour-window">${tour.map((photo,i) => `<img class="tour-photo${i === 0 ? " current" : ""}" src="assets/images/${photo.image}" alt="${photo.alt}" aria-hidden="${i !== 0}">`).join("")}</div><div class="dialog-content"><div class="tour-caption" aria-live="polite"><div class="dialog-eyebrow">Club tour · 1 / ${tour.length}</div><h2 id="dialog-title">${first.name}</h2><p>${first.text}</p></div><div class="dialog-buttons"><button class="text-link" data-trial>Plan a visit ↗</button><div class="small-nav"><button aria-label="Previous club photo" data-tour-step="-1">‹</button><button aria-label="Next club photo" data-tour-step="1">›</button></div></div></div>`);
-  const windowEl = $(".tour-window", dialog);
-  const photos = $$(".tour-photo", windowEl);
-  const caption = $(".tour-caption", dialog);
-  let requested = 0;
-  async function turn(step) {
-    requested = (requested + step + tour.length) % tour.length;
-    const index = requested;
-    try { await photos[index].decode(); } catch { return; }
-    if (index !== requested || !dialog.open || !windowEl.isConnected) return;
-    windowEl.style.setProperty("--tour-from", step > 0 ? "5%" : "-5%");
-    photos.forEach((image,i) => {
-      image.classList.toggle("current", i === index);
-      image.setAttribute("aria-hidden", String(i !== index));
+function showTour(event) {
+  const photos = tour.map((stop,i) => `<img class="tour-photo${i ? "" : " current"}" src="assets/images/${stop.image}" alt="${stop.alt}" aria-hidden="${i !== 0}">`).join("");
+  openDialog(`<section class="walkthrough">
+    <div class="walk-scene">${photos}</div>
+    <div class="walk-header"><button type="button" data-walk-back disabled>← Back</button><span>Club tour</span></div>
+    <div class="walk-markers"><button type="button"></button><button type="button"></button></div>
+    <div class="walk-caption" aria-live="polite" aria-atomic="true"><div class="eyebrow"></div>
+      <h2 id="dialog-title" tabindex="-1"></h2><p></p></div>
+    <button class="text-link walk-trial" type="button" data-trial>Plan a visit ↗</button></section>`, event.currentTarget);
+  const scene = $(".walkthrough", dialog);
+  const markers = $$(".walk-markers button", scene);
+  const images = $$(".tour-photo", scene);
+  const back = $("[data-walk-back]", scene);
+  const visited = [];
+  let current = 0, request = 0;
+  function paint() {
+    const stop = tour[current];
+    images.forEach((image,i) => {
+      image.classList.toggle("current",i === current);
+      image.setAttribute("aria-hidden",String(i !== current));
     });
-    $(".dialog-eyebrow", caption).textContent = "Club tour · " + (index + 1) + " / " + tour.length;
-    $("h2", caption).textContent = tour[index].name;
-    $("p", caption).textContent = tour[index].text;
+    markers.forEach((marker,i) => {
+      const target = (current + (i ? -1 : 1) + tour.length) % tour.length;
+      marker.textContent = tour[target].name;
+      marker.setAttribute("aria-label",tour[target].name);
+      marker.onclick = () => travel(target,false);
+    });
+    back.disabled = !visited.length;
+    $(".walk-caption .eyebrow",scene).textContent = "Stop " + (current+1) + " / " + tour.length;
+    $("#dialog-title",scene).textContent = stop.name;
+    $(".walk-caption p",scene).textContent = stop.text;
   }
-  $$("[data-tour-step]", dialog).forEach(button => button.onclick = () => turn(Number(button.dataset.tourStep)));
-  onPhotoSwipe(windowEl, turn);
+  async function travel(target, returning) {
+    const ticket = ++request;
+    try { await images[target].decode(); } catch { return; }
+    if (ticket !== request || !scene.isConnected || !dialog.open) return;
+    if (returning) visited.pop();
+    else visited.push(current);
+    current = target;
+    paint();
+    if (document.activeElement === back && back.disabled) $("#dialog-title",scene).focus({preventScroll:true});
+  }
+  back.onclick = () => travel(visited[visited.length-1],true);
+  paint();
 }
 $$("[data-tour]").forEach(button => button.addEventListener("click", showTour));
 
