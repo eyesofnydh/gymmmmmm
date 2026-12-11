@@ -4,7 +4,7 @@ const $ = (selector, within = document) => within.querySelector(selector);
 const $$ = (selector, within = document) => [...within.querySelectorAll(selector)];
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const programs = [
-  { name: "Strength Lab", image: "chalk.webp", alt: "A lifter chalking their hands beside the weight plates", level: "Progressive", bars: 2, duration: 50, format: "Barbell training", intro: "Build your squat, bench, and deadlift with a coach watching your form. Your first session starts with an empty bar and a load that suits you.", session: "Warm-up, technique sets, a main lift, and accessory work.", group: 8 },
+  { name: "Strength Lab", image: "lifting.webp", alt: "A lifter setting up a barbell deadlift", level: "Progressive", bars: 2, duration: 50, format: "Barbell training", intro: "Build your squat, bench, and deadlift with a coach watching your form. Your first session starts with an empty bar and a load that suits you.", session: "Warm-up, technique sets, a main lift, and accessory work.", group: 8 },
   { name: "Engine Room", image: "conditioning.webp", alt: "An athlete driving battle ropes across the training floor", level: "High intensity", bars: 3, duration: 45, format: "Conditioning", intro: "Move between ropes, bikes, and short floor intervals. Your coach scales the work and recovery periods to match your pace.", session: "Movement prep, timed stations, and a guided cooldown.", group: 12 },
   { name: "Move Well", image: "mobility.webp", alt: "A coach guiding a member through a floor stretch", level: "All levels", bars: 1, duration: 40, format: "Mobility & control", intro: "Slow down and work on the ranges you use in training. Explore steady holds and controlled movement with a coach on the mat.", session: "Joint preparation, active mobility, and floor stretches.", group: 10 }
 ];
@@ -14,11 +14,11 @@ const tour = [
   { name: "The movement space", image: "mobility.webp", text: "A quieter stretch of floor for movement prep, guided mobility, and cooling down after a lift.", alt: "A coach working with a member on floor mobility" }
 ];
 const reviews = [
-  { name:"Maya R.", rating:5, color:"#cbd6ad", text:"I came in unsure how to set up the rack. By the end of my first class I could do it myself, and I knew exactly what to practise next." },
-  { name:"Arjun K.", rating:5, color:"#d4c9b5", text:"The morning conditioning class fits before work. I like knowing the stations and timings before we start." },
-  { name:"Leah M.", rating:4.5, color:"#b9ced5", text:"Move Well is the class I keep coming back to. The coach remembers where I got stuck last week and gives me time to work on it." },
-  { name:"Dev P.", rating:5, color:"#d6bcc8", text:"I joined for the free weights. The small strength group ended up being my favourite part of the week." },
-  { name:"Nina S.", rating:4.5, color:"#d5d8a4", text:"I can train on my own on Sundays and still get a coach to check my technique during the week." }
+  { name:"Maya R.", image:"mindset.webp", rating:5, color:"#cbd6ad", text:"I came in unsure how to set up the rack. By the end of my first class I could do it myself, and I knew exactly what to practise next." },
+  { name:"Arjun K.", image:"floor.webp", rating:5, color:"#d4c9b5", text:"The morning conditioning class fits before work. I like knowing the stations and timings before we start." },
+  { name:"Leah M.", image:"mobility.webp", rating:4.5, color:"#b9ced5", text:"Move Well is the class I keep coming back to. The coach remembers where I got stuck last week and gives me time to work on it." },
+  { name:"Dev P.", image:"grip.webp", rating:5, color:"#d6bcc8", text:"I joined for the free weights. The small strength group ended up being my favourite part of the week." },
+  { name:"Nina S.", image:"weightroom.webp", rating:4.5, color:"#d5d8a4", text:"I can train on my own on Sundays and still get a coach to check my technique during the week." }
 ];
 const days = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 const times = [
@@ -97,7 +97,7 @@ document.addEventListener("keydown", event => {
 
 const lead = heroImages[0];
 function recoverLeadPhoto() {
-  const fallback = new URL("assets/images/lifting.jpg", document.baseURI).href;
+  const fallback = new URL(lead.dataset.fallback, document.baseURI).href;
   if (lead.src !== fallback) lead.src = fallback;
   else lead.style.visibility = "hidden";
 }
@@ -393,7 +393,11 @@ function starStrip(value, id) {
   return `<svg class="stars" width="99" height="18" viewBox="0 0 110 20" role="img" aria-label="${value} out of 5 stars"><defs><linearGradient id="stars-${id}"><stop offset="${value/5*100}%" stop-color="#cefa44"/><stop offset="${value/5*100}%" stop-color="#626855"/></linearGradient><path id="star-${id}" d="${path}"/></defs><g fill="url(#stars-${id})"><path d="${Array.from({length:5},(_,i) => path.replace("M10","M"+(10+22*i))).join(" ")}"/></g></svg>`;
 }
 $("#review-score").textContent = (reviews.reduce((sum,r) => sum+r.rating,0)/reviews.length).toFixed(1) + " / 5";
-$(".review-track").innerHTML = reviews.map((r,i) => `<article class="review-card">${starStrip(r.rating,i)}<p>“${r.text}”</p><div class="review-person"><span aria-hidden="true" class="avatar" style="--avatar:${r.color}">${r.name.split(" ").map(n=>n[0]).join("")}</span><span>${r.name}</span></div></article>`).join("");
+$(".review-track").innerHTML = reviews.map((r,i) => `<article class="review-card">
+  <img class="review-photo" src="assets/images/${r.image}" width="720" height="460" loading="lazy" alt="">
+  <div class="review-quote">${starStrip(r.rating,i)}<p>“${r.text}”</p>
+    <div class="review-person"><span aria-hidden="true" class="avatar" style="--avatar:${r.color}">${r.name.split(" ").map(n=>n[0]).join("")}</span><span>${r.name}</span></div>
+  </div></article>`).join("");
 const viewport = $(".review-viewport");
 const dots = $(".review-dots");
 let reviewIndex = 0, reviewTarget = null, reviewPages = 1, reviewStride = 1, autoOn = !reducedMotion.matches, autoTimer, inView = false, drag;

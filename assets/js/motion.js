@@ -186,7 +186,7 @@
     const originalCurve = bend.getAttribute("d");
     ScrollTrigger.create({trigger:club,start:"top bottom",end:"bottom top",onUpdate:({progress}) => {
       const arc = Math.sin(progress * Math.PI);
-      const curve = .02 + .12 * arc;
+      const curve = .012 + .046 * arc;
       club.style.setProperty("--bend", (1 + arc * 8) + "%");
       club.style.setProperty("--photo-drift", ((progress - .5) * 7).toFixed(2) + "%");
       bend.setAttribute("d", `M0 0 Q.5 ${curve} 1 0 L1 1 Q.5 ${1-curve} 0 1 Z`);

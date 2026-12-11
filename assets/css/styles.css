@@ -64,7 +64,9 @@ h1,h2,h3,p{margin:0}
 .hero-photo.current{opacity:1}
 .photo-orbit,.lead-plane,.lead-window{position:absolute;inset:0}
 .photo-orbit{isolation:isolate}
-.lead-window{overflow:hidden;background:#222722 url(../images/previews/lifting.webp) center/cover no-repeat}
+.lead-window{overflow:hidden;background:#080907}
+.campaign-frame{position:absolute;inset:8.5% 0 0;background:#080907 url(../images/previews/campaign-strength.webp) 74% 8%/cover no-repeat}
+.campaign-frame .hero-photo{object-position:74% 8%;filter:none}
 .orbit-card{display:none}
 .hero-shade{z-index:-2;background:linear-gradient(90deg,#10130fd9 0%,#10130f99 28%,#10130f18 65%,transparent 85%),linear-gradient(0deg,#0a0c09a6,transparent 42%);pointer-events:none}
 /* Project each card in one transform so it retains depth through clipped layers in WebKit.
