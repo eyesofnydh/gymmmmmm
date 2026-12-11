@@ -149,15 +149,44 @@
       </div>
     </section>
     <section id="schedule" class="section schedule" aria-labelledby="schedule-title">
-      <div class="schedule-intro"><div class="section-head"><h2 id="schedule-title">Weekly schedule<span>.</span></h2></div><p>Choose a day to plan your trial. All timings are in Indian Standard Time (IST).</p></div>
-      <div class="schedule-board"><div class="day-picker" role="group" aria-label="Choose a weekday"></div><div id="classes"></div></div>
+      <div class="schedule-intro">
+        <div class="section-head"><div><div class="eyebrow"><i></i> Class timetable</div><h2 id="schedule-title">This week at Repform<span>.</span></h2></div></div>
+        <p>Find a class that fits your day. Choose a session to try it on your first visit.</p>
+      </div>
+      <div class="schedule-board">
+        <div class="day-picker" role="group" aria-label="Choose a weekday"></div>
+        <div class="schedule-date"><h3 id="schedule-day" aria-live="polite"></h3><span>India time (IST)</span></div>
+        <div id="classes" role="group" aria-labelledby="schedule-day"></div>
+      </div>
     </section>
-    <section class="reviews-section" aria-labelledby="review-title"><div class="section reviews-inner"><div class="section-head"><div><div class="eyebrow"><i></i> Member reviews · Demo</div><h2 id="review-title">From the floor<span>.</span></h2></div><div class="review-summary"><span class="google-g" aria-hidden="true">G</span><div><strong id="review-score"></strong><span>Sample Google reviews</span></div></div></div><div class="review-viewport" tabindex="0" aria-label="Sample member reviews"><div class="review-track"></div></div><div class="review-controls"><div class="review-dots" aria-label="Choose review page"></div><div class="round-controls"><button id="review-play" type="button" aria-label="Pause review autoplay">Ⅱ</button><button id="review-prev" type="button" aria-label="Previous reviews">‹</button><button id="review-next" type="button" aria-label="Next reviews">›</button></div></div></div></section>
+    <section id="reviews" class="reviews-section" aria-labelledby="review-title">
+      <div class="section reviews-inner">
+        <div class="section-head">
+          <div><div class="eyebrow"><i></i> Member stories</div><h2 id="review-title">From the floor<span>.</span></h2></div>
+          <div class="review-summary"><span class="google-g" aria-hidden="true">G</span><div><strong id="review-score"></strong><span>Sample Google reviews</span></div></div>
+        </div>
+        <div class="review-viewport" role="region" aria-roledescription="carousel" tabindex="0" aria-label="Sample member stories"><div class="review-track"></div></div>
+        <div class="review-controls">
+          <div class="review-dots" role="group" aria-label="Choose a member story"></div>
+          <div class="round-controls"><button id="review-play" type="button" aria-label="Pause review autoplay">Ⅱ</button><button id="review-prev" type="button" aria-label="Previous member story">←</button><button id="review-next" type="button" aria-label="Next member story">→</button></div>
+        </div>
+      </div>
+    </section>
   </main>
   <footer class="club-footer">
-    <div class="footer-invite"><div><div class="eyebrow"><i></i> Your first session</div><h2>See you on the floor<span>.</span></h2></div><button type="button" class="button lime" data-trial>Plan a free trial <span class="arrow" aria-hidden="true">↗</span></button></div>
-    <a class="footer-wordmark" href="#top" aria-label="Repform Athletic Club, back to top">REPFORM<span>.</span></a>
-    <div class="footer-base"><span>Athletic club concept · Demo content</span><nav aria-label="Footer navigation"><a href="#facilities">Facilities</a><a href="#schedule">Schedule</a><a class="footer-top" href="#top">Back to top ↑</a></nav></div>
+    <section id="free-trial" class="footer-invite" aria-labelledby="trial-title">
+      <div class="closing-photo" aria-hidden="true"><img src="assets/images/chalk.webp" width="1250" height="833" loading="lazy" alt=""></div>
+      <div class="closing-copy">
+        <div class="eyebrow"><i></i> Your first session</div>
+        <h2 id="trial-title"><span><span>See you</span></span> <span><span>on the floor<b>.</b></span></span></h2>
+        <button type="button" class="button lime" data-trial>Plan a free trial <span class="arrow" aria-hidden="true">↗</span></button>
+      </div>
+    </section>
+    <div class="footer-base">
+      <a class="footer-wordmark" href="#top" aria-label="Repform Athletic Club, back to top">REPFORM<span>.</span></a>
+      <span>Athletic club concept · Demo content</span>
+      <nav aria-label="Footer navigation"><a href="#facilities">Facilities</a><a href="#schedule">Schedule</a><a class="footer-top" href="#top">Back to top ↑</a></nav>
+    </div>
   </footer>
   <dialog data-lenis-prevent id="dialog" aria-labelledby="dialog-title"><button type="button" class="dialog-close" aria-label="Close dialog">×</button><div id="dialog-body"></div></dialog>
 </body>

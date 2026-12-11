@@ -108,12 +108,12 @@
 
   // Every reveal follows the normal document flow, including on touch screens.
   media.add("(prefers-reduced-motion:no-preference)", () => {
-    const title = document.querySelector("#club-title");
-    gsap.from(title.querySelectorAll(":scope > span > span"), {
-      yPercent:105, duration:.85, stagger:.12, ease,
-      scrollTrigger:{trigger:title, start:"top 94%", once:true}
-    });
-
+    for (const title of document.querySelectorAll("#club-title,#trial-title")) {
+      gsap.from(title.querySelectorAll(":scope > span > span"), {
+        yPercent:105, duration:.85, stagger:.12, ease,
+        scrollTrigger:{trigger:title, start:"top 94%", once:true}
+      });
+    }
   });
 
   media.add(desktopMotion + " and (min-width:901px) and (min-height:640px)", () => {
@@ -137,16 +137,16 @@
     document.documentElement.classList.add("motion-ready");
     restorers.push(() => document.documentElement.classList.remove("motion-ready"));
     // Keep readable headings in the document and expose a single name to screen readers.
-    function splitTitle(element, characters) {
+    function splitTitle(element) {
       const original = element.innerHTML;
       const oldLabel = element.getAttribute("aria-label");
       const text = element.textContent.trim();
       element.setAttribute("aria-label",oldLabel || text);
       element.replaceChildren();
-      const parts = characters ? [...text] : text.split(/\s+/);
+      const parts = text.split(/\s+/);
       const fragments = [];
       parts.forEach((part,i) => {
-        if (i && !characters) element.append(" ");
+        if (i) element.append(" ");
         const mask = document.createElement("span");
         mask.className = "word-mask";
         mask.setAttribute("aria-hidden","true");
@@ -167,18 +167,17 @@
       });
       return fragments;
     }
-    for (const heading of document.querySelectorAll(".section-head h2,.footer-invite h2")) {
-      gsap.from(splitTitle(heading,false),{yPercent:105,rotate:2.5,opacity:.35,stagger:.055,
+    for (const heading of document.querySelectorAll(".section-head h2")) {
+      gsap.from(splitTitle(heading),{yPercent:105,rotate:2.5,opacity:.35,stagger:.055,
         duration:.78,ease,scrollTrigger:{trigger:heading,start:"top 96%",once:true}});
     }
-    const wordmark = document.querySelector(".footer-wordmark");
-    gsap.from(splitTitle(wordmark,true),{yPercent:102,stagger:.034,duration:.8,ease,
-      scrollTrigger:{trigger:wordmark,start:"top 98%",once:true}});
-
     return () => restorers.forEach(restore=>restore());
   });
 
   media.add(desktopMotion, () => {
+    // The final image settles into its frame over the same scroll that reveals the invitation.
+    gsap.from(".closing-photo img", {scale:1.12, yPercent:-2, ease:"none",
+      scrollTrigger:{trigger:".footer-invite", start:"top bottom", end:"bottom bottom", scrub:.35}});
     const events = new AbortController();
     const options = {signal:events.signal};
     for (const cta of document.querySelectorAll(".header-cta,.hero-actions .button,.footer-invite .button")) {
@@ -202,7 +201,7 @@
         else link.removeAttribute("aria-current");
       })});
   }
-  // A new pin adds document height. Resolve an incoming section link against that final layout.
+  // Resolve incoming section links after fonts, the timetable and any desktop pin have settled.
   const incoming = location.hash;
   const arrival = new AbortController();
   for (const event of ["wheel","pointerdown","touchstart","keydown","hashchange"]) {
@@ -211,8 +210,7 @@
   const loaded = document.readyState === "complete" ? Promise.resolve() :
     new Promise(resolve=>window.addEventListener("load",resolve,{once:true}));
   Promise.all([document.fonts.ready,loaded]).then(() => requestAnimationFrame(() => {
-    if (!programPin) { arrival.abort(); return; }
-    ScrollTrigger.refresh();
+    if (programPin) ScrollTrigger.refresh();
     const target = incoming && incoming === location.hash && document.getElementById(incoming.slice(1));
     const direct = performance.getEntriesByType("navigation")[0]?.type === "navigate";
     if (direct && target && !arrival.signal.aborted) {

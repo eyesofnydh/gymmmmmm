@@ -22,6 +22,7 @@ const reviews = [
   { name:"Nina S.", image:"weightroom.webp", rating:4.5, color:"#d5d8a4", text:"I can train on my own on Sundays and still get a coach to check my technique during the week." }
 ];
 const days = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const dayNames = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 const times = [
   ["06:30","12:15","18:00"], ["07:00","12:15","18:30"], ["06:30","12:15","18:00"],
   ["07:00","12:15","18:30"], ["06:30","12:15","17:30"], ["08:00","10:00","12:00"], ["09:00","10:30","12:00"]
@@ -166,11 +167,11 @@ document.addEventListener("keydown", event => { if (event.key === "Escape" && !$
 matchMedia("(min-width:901px)").addEventListener("change", () => closeMenu(true));
 
 let closeAnimation;
-function openDialog(html) {
+function openDialog(html, trigger = document.activeElement) {
   closeAnimation?.cancel();
   closeAnimation = null;
   delete dialog.dataset.closing;
-  if (!dialog.open) dialogTrigger = document.activeElement;
+  if (!dialog.open) dialogTrigger = trigger;
   dialogBody.innerHTML = html;
   if (!dialog.open) {
     closeMenu(true);
@@ -335,6 +336,7 @@ function positionDayHighlight() {
   dayPicker.classList.add("has-highlight");
 }
 function renderDay() {
+  $("#schedule-day").textContent = dayNames[activeDay];
   $$(".day-picker button").forEach((button,i) => button.setAttribute("aria-pressed",String(i === activeDay)));
   $("#classes").innerHTML = weeklyClasses.filter(c => c.dayIndex === activeDay).map(c => {
     const p = programs[c.program];
@@ -342,7 +344,7 @@ function renderDay() {
   }).join("");
   positionDayHighlight();
 }
-$(".day-picker").innerHTML = days.map((day,i) => '<button type="button" data-day="' + i + '">' + day + '</button>').join("");
+dayPicker.innerHTML = days.map((day,i) => '<button type="button" aria-controls="classes" aria-label="' + dayNames[i] + '" data-day="' + i + '">' + day + '</button>').join("");
 dayPicker.addEventListener("click", event => {
   const button = event.target.closest("[data-day]");
   if (!button || Number(button.dataset.day) === activeDay) return;
@@ -367,10 +369,10 @@ function upcoming(c) {
 function sessionLabel(c) {
   return sessionDate.format(upcoming(c)) + " · " + c.time + " IST · " + programs[c.program].name;
 }
-function showTrial(plan = "", programIndex = null, sessionId = null) {
+function showTrial(plan = "", programIndex = null, sessionId = null, trigger = document.activeElement) {
   const choices = weeklyClasses.filter(c => programIndex === null || c.program === programIndex).sort((a,b) => upcoming(a)-upcoming(b));
   const options = choices.map(c => '<option value="' + c.id + '"' + (sessionId === c.id ? ' selected' : '') + '>' + sessionLabel(c) + '</option>').join("");
-  openDialog(`<div class="dialog-content"><div class="dialog-eyebrow">Free trial · Demo booking</div><h2 id="dialog-title">Plan your visit.</h2><p>Pick a session for your first visit to Repform.</p><form id="trial-form"><label class="form-field"><span>Membership interest</span><select name="plan"><option${plan === "Coached club" ? " selected" : ""}>Coached club</option><option${plan === "Open gym" ? " selected" : ""}>Open gym</option></select></label><label class="form-field"><span>Trial session</span><select name="session" required>${options}</select></label><p class="form-note">This demo saves a trial plan in this browser tab. No reservation or payment is taken.</p><button class="button lime" type="submit">Save trial plan ↗</button></form></div>`);
+  openDialog(`<div class="dialog-content"><div class="dialog-eyebrow">Free trial · Demo booking</div><h2 id="dialog-title">Plan your visit.</h2><p>Pick a session for your first visit to Repform.</p><form id="trial-form"><label class="form-field"><span>Membership interest</span><select name="plan"><option${plan === "Coached club" ? " selected" : ""}>Coached club</option><option${plan === "Open gym" ? " selected" : ""}>Open gym</option></select></label><label class="form-field"><span>Trial session</span><select name="session" required>${options}</select></label><p class="form-note">This demo saves a trial plan in this browser tab. No reservation or payment is taken.</p><button class="button lime" type="submit">Save trial plan ↗</button></form></div>`, trigger);
   $("#trial-form").addEventListener("submit", e => {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
@@ -389,9 +391,9 @@ document.addEventListener("click", e => {
   if ("trial" in d) {
     let prior;
     try { prior = JSON.parse(readSession("repform-trial")); } catch { prior = null; }
-    showTrial(d.trial || prior?.membership || "", null, prior?.classId);
+    showTrial(d.trial || prior?.membership || "", null, prior?.classId, button);
   }
-  if ("session" in d) showTrial("",null,d.session);
+  if ("session" in d) showTrial("",null,d.session,button);
   if ("programTrial" in d) showTrial("",Number(d.programTrial));
   if ("details" in d) showProgram(Number(d.details));
   if ("load" in d) { plateLoad = Math.min(220,Math.max(20,plateLoad + Number(d.load))); updateBar(); }
@@ -405,24 +407,23 @@ function starStrip(value, id) {
 $("#review-score").textContent = (reviews.reduce((sum,r) => sum+r.rating,0)/reviews.length).toFixed(1) + " / 5";
 $(".review-track").innerHTML = reviews.map((r,i) => `<article class="review-card" data-photo-reveal>
   <div class="story-frame"><img class="review-photo" src="assets/images/${r.image}" width="720" height="460" loading="lazy" alt=""></div>
-  <div class="review-quote" data-caption>${starStrip(r.rating,i)}<p>“${r.text}”</p>
+  <div class="review-quote" data-caption>${starStrip(r.rating,i)}<blockquote>“${r.text}”</blockquote>
     <div class="review-person"><span aria-hidden="true" class="avatar" style="--avatar:${r.color}">${r.name.split(" ").map(n=>n[0]).join("")}</span><span>${r.name}</span></div>
   </div></article>`).join("");
 const viewport = $(".review-viewport");
 const dots = $(".review-dots");
-let reviewIndex = 0, reviewTarget = null, reviewPages = 1, reviewStride = 1, autoOn = !reducedMotion.matches, autoTimer, inView = false, drag;
+const reviewPages = reviews.length;
+let reviewIndex = 0, reviewTarget = null, reviewStride = 1, autoOn = !reducedMotion.matches, autoTimer, inView = false, drag;
 let touchingReviews = false;
+dots.innerHTML = reviews.map((r,i) => '<button type="button" aria-label="Read the story from ' + r.name + '" data-review="' + i + '"></button>').join("");
 function paintReviewDots() {
   $$(".review-dots button").forEach((b,i) => b.setAttribute("aria-current",String(i === reviewIndex)));
 }
 function measureReviews() {
-  const w = $(".review-card").getBoundingClientRect().width;
-  reviewStride = w + 16;
-  const visible = Math.max(1,Math.round((viewport.clientWidth+16)/reviewStride));
-  reviewPages = Math.max(1,reviews.length-visible+1);
+  const cards = viewport.querySelectorAll(".review-card");
+  reviewStride = cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : viewport.clientWidth;
   reviewTarget = null;
-  reviewIndex = Math.min(reviewPages-1,Math.round(viewport.scrollLeft/reviewStride));
-  dots.innerHTML = Array.from({length:reviewPages}, (_,i) => '<button aria-label="Show review group ' + (i+1) + '" data-review="' + i + '"></button>').join("");
+  viewport.scrollTo({left:reviewIndex * reviewStride,behavior:"instant"});
   paintReviewDots();
 }
 function moveReview(index) {
@@ -452,7 +453,7 @@ viewport.addEventListener("keydown",e => {
 viewport.addEventListener("pointerdown", e => {
   reviewTarget = null;
   if (e.pointerType !== "mouse" || e.button !== 0) return;
-  drag = {x:e.clientX, start:viewport.scrollLeft};
+  drag = {x:e.clientX, start:viewport.scrollLeft, index:reviewIndex};
   viewport.setPointerCapture(e.pointerId);
   viewport.classList.add("dragging");
   scheduleAutoplay();
@@ -460,8 +461,11 @@ viewport.addEventListener("pointerdown", e => {
 viewport.addEventListener("pointermove", e => { if (drag) viewport.scrollLeft = drag.start + drag.x - e.clientX; });
 function endDrag() {
   if (!drag) return;
+  const distance = viewport.scrollLeft - drag.start;
+  const nearest = Math.round(viewport.scrollLeft / reviewStride);
+  const destination = nearest === drag.index && Math.abs(distance) > 48 ? drag.index + Math.sign(distance) : nearest;
   drag = null; viewport.classList.remove("dragging");
-  moveReview(Math.min(reviewPages-1,Math.max(0,Math.round(viewport.scrollLeft/reviewStride))));
+  moveReview(Math.min(reviewPages-1,Math.max(0,destination)));
   scheduleAutoplay();
 }
 viewport.addEventListener("pointerup",endDrag);
@@ -488,4 +492,4 @@ const revealObserver = new IntersectionObserver(entries => {
     revealObserver.unobserve(entry.target);
   }
 },{threshold:.12});
-$$(".section-head,[data-photo-reveal],#classes,.plans article,.footer-wordmark").forEach(el => revealObserver.observe(el));
+$$(".section-head,[data-photo-reveal],#classes,.plans article").forEach(el => revealObserver.observe(el));
