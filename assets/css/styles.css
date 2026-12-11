@@ -275,7 +275,6 @@ dialog h2{font-size:44px;padding-right:16px}
 .day-picker.has-highlight button[aria-pressed=true]{background:transparent;border-color:transparent}
 @keyframes modal-in{from{opacity:0;transform:translateY(12px)}}
 .revealed{animation:arrive .6s cubic-bezier(.16,.74,.23,1) backwards}
-.program-card.revealed:nth-child(2){animation-delay:.08s}.program-card.revealed:nth-child(3){animation-delay:.16s}
 @keyframes arrive{from{opacity:.35;translate:0 15px}to{opacity:1;translate:0 0}}
 @media(min-width:1750px){.ticker-track{animation-duration:52s}}
 @media(max-width:900px){.header-inner{gap:16px}.desktop-nav{gap:18px}.program-grid{gap:12px}.program-card{aspect-ratio:1.1}.card-base{left:14px;bottom:15px;right:12px}.club-copy{padding:32px}.club-stats{gap:20px}.review-card{flex-basis:calc((100% - 16px)/2)}.plan-top{align-items:flex-start;flex-direction:column}}
@@ -322,22 +321,14 @@ dialog h2{font-size:44px;padding-right:16px}
   .section-head.revealed{animation:none}
   .section-head.revealed h2{animation:title-rise .72s cubic-bezier(.17,.75,.2,1) both}
   .section-head.revealed::after{content:"";position:absolute;inset:auto 0 -10px;height:1px;background:currentColor;opacity:.19;transform-origin:left;animation:rule-draw .84s cubic-bezier(.15,.72,.25,1) both}
-  .program-card.revealed{animation:card-unfold .8s cubic-bezier(.18,.8,.23,1) backwards}
-  .program-card.revealed img{animation:photo-settle 1s cubic-bezier(.13,.7,.18,1) backwards}
-  .program-card.revealed .card-base{animation:arrive .56s .12s backwards}
   .program-card.revealed .level-bars i.on{transform-origin:bottom;animation:bar-grow .35s .2s both}
   .program-card.revealed .level-bars i.on:nth-child(2){animation-delay:.27s}
   .program-card.revealed .level-bars i.on:nth-child(3){animation-delay:.34s}
   .club-image img{transform:translateY(var(--photo-drift,0%)) scale(1.09)}
   .club-copy.revealed h2{animation:title-rise .66s backwards}
   .review-card.revealed{animation:none}
-  .review-card.revealed :is(.stars,p,.review-person){animation:arrive .48s cubic-bezier(.18,.7,.2,1) backwards}
-  .review-card.revealed p{animation-delay:.07s}
-  .review-card.revealed .review-person{animation-delay:.13s}
   .review-dots button::after{scale:.6 1;transition:scale .28s ease,background .28s}
   .review-dots button[aria-current=true]::after{scale:1 1}
-  .plans article.revealed{animation:card-unfold .65s cubic-bezier(.17,.8,.26,1) backwards}
-  .plans article.revealed:nth-child(2){animation-delay:.085s}
   .day-picker.has-highlight::before{transition:transform .32s cubic-bezier(.19,.79,.16,1),width .32s}
   .day-picker button{transition:color .2s,border-color .2s}
   #classes.revealed{animation:none}
@@ -357,7 +348,6 @@ dialog h2{font-size:44px;padding-right:16px}
 }
 @media(max-width:700px) and (prefers-reduced-motion:no-preference){
   dialog[open]{animation:sheet-in .36s cubic-bezier(.18,.82,.24,1) backwards}
-  .program-card.revealed:nth-child(n),.plans article.revealed:nth-child(n){animation-delay:0s}
 }
 @supports(animation-timeline:view()){
   @media(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine) and (not (any-pointer:coarse)){

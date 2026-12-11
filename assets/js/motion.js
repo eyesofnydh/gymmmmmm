@@ -113,14 +113,7 @@
       yPercent:105, duration:.85, stagger:.12, ease,
       scrollTrigger:{trigger:title, start:"top 94%", once:true}
     });
-    for (const figure of document.querySelectorAll(".floor-spread figure")) {
-      const photo = figure.querySelector("img");
-      const reveal = gsap.timeline({
-        scrollTrigger:{trigger:figure, start:"top 97%", once:true}
-      });
-      reveal.from(photo, {scale:1.055, opacity:.32, duration:.95, ease}, 0)
-        .from(figure.querySelector("figcaption"), {y:7, opacity:0, duration:.4, ease}, .22);
-    }
+
   });
 
   media.add(desktopMotion + " and (min-width:901px) and (min-height:640px)", () => {
@@ -139,7 +132,7 @@
     };
   });
 
-  media.add(desktopMotion, () => {
+  media.add("(prefers-reduced-motion:no-preference)", () => {
     const restorers = [];
     document.documentElement.classList.add("motion-ready");
     restorers.push(() => document.documentElement.classList.remove("motion-ready"));
@@ -182,31 +175,12 @@
     gsap.from(splitTitle(wordmark,true),{yPercent:102,stagger:.034,duration:.8,ease,
       scrollTrigger:{trigger:wordmark,start:"top 98%",once:true}});
 
-    const trainers = document.querySelectorAll(".trainer-card");
-    trainers.forEach(card => {
-      gsap.fromTo(card.querySelector("img"),{yPercent:-2,scale:1.08},{yPercent:2,scale:1.08,ease:"none",
-        scrollTrigger:{trigger:card,start:"top bottom",end:"bottom top",scrub:.35}});
-    });
     return () => restorers.forEach(restore=>restore());
   });
 
   media.add(desktopMotion, () => {
     const events = new AbortController();
     const options = {signal:events.signal};
-    for (const card of document.querySelectorAll(".trainer-card")) {
-      const setX = gsap.quickTo(card,"rotationX",{duration:.36,ease});
-      const setY = gsap.quickTo(card,"rotationY",{duration:.36,ease});
-      gsap.set(card,{transformPerspective:1000});
-      card.addEventListener("pointermove", event => {
-        if (event.pointerType === "touch") return;
-        const rect = card.getBoundingClientRect();
-        const x = (event.clientX-rect.left)/rect.width, y = (event.clientY-rect.top)/rect.height;
-        setX((.5-y)*6); setY((x-.5)*7);
-        card.style.setProperty("--light-x", x*100+"%");
-        card.style.setProperty("--light-y", y*100+"%");
-      },options);
-      card.addEventListener("pointerleave",()=>{setX(0);setY(0)},options);
-    }
     for (const cta of document.querySelectorAll(".header-cta,.hero-actions .button,.footer-invite .button")) {
       const x = gsap.quickTo(cta,"x",{duration:.25,ease}), y = gsap.quickTo(cta,"y",{duration:.25,ease});
       cta.addEventListener("pointermove",event => {

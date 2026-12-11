@@ -48,10 +48,10 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="#top" aria-label="Repform Athletic Club home"><svg aria-hidden="true" focusable="false" class="brand-mark" width="38" height="36" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 40"><g fill="#cefa44"><path d="M0 34 14 6h9L9 34z"/><path d="M13 34 27 6h9L22 34z"/><path d="M26 34 40 6h8L34 34z"/></g></svg><span>REPFORM<span class="brand-period">.</span></span></a>
-      <nav class="desktop-nav" aria-label="Main navigation"><a href="#programs">Programs</a><a href="#club">The Club</a><a href="#trainers">Trainers</a><a href="#schedule">Schedule</a><a href="#membership">Membership</a></nav>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="#club">The Club</a><a href="#programs">Programs</a><a href="#trainers">Trainers</a><a href="#membership">Membership</a><a href="#schedule">Schedule</a></nav>
       <div class="header-actions"><button type="button" class="button lime header-cta" data-trial aria-label="Plan a free trial"><span><span class="trial-prefix">Plan a </span>free trial</span><span class="arrow" aria-hidden="true">↗</span></button><button type="button" class="menu-toggle" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open navigation"><i></i><i></i></button></div>
     </div>
-    <nav id="mobile-nav" class="mobile-nav" hidden aria-label="Mobile navigation"><a href="#programs">Programs</a><a href="#club">The Club</a><a href="#trainers">Trainers</a><a href="#schedule">Schedule</a><a href="#membership">Membership</a></nav>
+    <nav id="mobile-nav" class="mobile-nav" hidden aria-label="Mobile navigation"><a href="#club">The Club</a><a href="#programs">Programs</a><a href="#trainers">Trainers</a><a href="#membership">Membership</a><a href="#schedule">Schedule</a></nav>
   </header>
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
@@ -108,11 +108,11 @@
           <p>Start at the weights rack, take a turn on the bikes, or roll out a mat. There’s space to train at your own pace.</p>
           <button class="text-link" type="button" data-tour>View club photos <span aria-hidden="true">↗</span></button>
         </div>
-        <figure class="floor-wide">
+        <figure class="floor-wide" data-photo-reveal>
           <div class="story-frame"><img src="assets/images/facility-wide.webp" alt="Daylight falling across the racks and open training floor" width="2240" height="1260" loading="lazy"></div>
           <figcaption>The weights floor</figcaption>
         </figure>
-        <figure class="floor-detail">
+        <figure class="floor-detail" data-photo-reveal>
           <div class="story-frame"><img src="assets/images/barbell-hands.webp" alt="Chalked hands gripping the knurled steel of a barbell" width="960" height="640" loading="lazy"></div>
           <figcaption><span>At the bar</span><button class="text-link" type="button" id="plate-open">Plate calculator <span aria-hidden="true">↗</span></button></figcaption>
         </figure>
@@ -125,15 +125,34 @@
       <div class="rail-controls"><div class="rail-progress" aria-hidden="true"><i></i></div><div class="rail-buttons"><button type="button" data-rail="-1" aria-label="Previous training program">‹</button><button type="button" data-rail="1" aria-label="Next training program">›</button></div></div>
     </section>
     <section id="trainers" class="section trainers" aria-labelledby="trainers-title">
-      <div class="section-head"><div><div class="eyebrow"><i></i> The coaching team</div><h2 id="trainers-title">Meet the trainers<span>.</span></h2></div><p class="section-note">Sample coach profiles</p></div>
+      <div class="section-head"><div><h2 id="trainers-title">Meet the trainers<span>.</span></h2></div><p class="section-note">Sample coach profiles</p></div>
       <div class="trainer-grid" id="trainer-grid"></div>
+    </section>
+    <section id="membership" class="section membership" aria-labelledby="membership-title">
+      <div class="section-head">
+        <div><h2 id="membership-title">Membership<span>.</span></h2><p class="section-note">Your first session is free.</p></div>
+      </div>
+      <div class="membership-photo story-frame" data-photo-reveal>
+        <img src="assets/images/club-portrait.webp" width="1000" height="1250" loading="lazy" alt="An athlete sliding a weight plate onto a barbell">
+      </div>
+      <div class="plans">
+        <article>
+          <div class="plan-top"><h3>Open gym</h3><span class="plan-price">₹1,800<small> / month</small></span></div>
+          <p>Train independently in all three zones during open gym hours.</p>
+          <button type="button" class="text-link" data-trial="Open gym">Try open gym <span aria-hidden="true">↗</span></button>
+        </article>
+        <article>
+          <div class="plan-top"><h3>Coached club</h3><span class="plan-price">₹3,200<small> / month</small></span></div>
+          <p>Gym access plus three group classes a week. Choose weight training, cardio or stretching.</p>
+          <button type="button" class="text-link" data-trial="Coached club">Try a coached session <span aria-hidden="true">↗</span></button>
+        </article>
+      </div>
     </section>
     <section id="schedule" class="section schedule" aria-labelledby="schedule-title">
       <div class="schedule-intro"><div class="section-head"><h2 id="schedule-title">Weekly schedule<span>.</span></h2></div><p>Choose a day to plan your trial. All timings are in Indian Standard Time (IST).</p></div>
       <div class="schedule-board"><div class="day-picker" role="group" aria-label="Choose a weekday"></div><div id="classes"></div></div>
     </section>
     <section class="reviews-section" aria-labelledby="review-title"><div class="section reviews-inner"><div class="section-head"><div><div class="eyebrow"><i></i> Member reviews · Demo</div><h2 id="review-title">From the floor<span>.</span></h2></div><div class="review-summary"><span class="google-g" aria-hidden="true">G</span><div><strong id="review-score"></strong><span>Sample Google reviews</span></div></div></div><div class="review-viewport" tabindex="0" aria-label="Sample member reviews"><div class="review-track"></div></div><div class="review-controls"><div class="review-dots" aria-label="Choose review page"></div><div class="round-controls"><button id="review-play" type="button" aria-label="Pause review autoplay">Ⅱ</button><button id="review-prev" type="button" aria-label="Previous reviews">‹</button><button id="review-next" type="button" aria-label="Next reviews">›</button></div></div></div></section>
-    <section id="membership" class="section membership" aria-labelledby="membership-title"><div class="section-head"><div><h2 id="membership-title">Membership<span>.</span></h2></div><p class="section-note">Your first session is free.</p></div><div class="plans"><article><div class="plan-top"><h3>Open gym</h3><span class="plan-price">₹1,800<small> / month</small></span></div><p>Independent training with full access to all three zones during open gym hours.</p><button type="button" class="text-link" data-trial="Open gym">Try open gym <span aria-hidden="true">↗</span></button></article><article class="coached-plan"><div class="plan-top"><h3>Coached club</h3><span class="plan-price">₹3,200<small> / month</small></span></div><p>Gym access plus three group classes a week. Choose weight training, cardio or stretching.</p><button type="button" class="text-link" data-trial="Coached club">Try a coached session <span aria-hidden="true">↗</span></button></article></div></section>
   </main>
   <footer class="club-footer">
     <div class="footer-invite"><div><div class="eyebrow"><i></i> Your first session</div><h2>See you on the floor<span>.</span></h2></div><button type="button" class="button lime" data-trial>Plan a free trial <span class="arrow" aria-hidden="true">↗</span></button></div>

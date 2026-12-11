@@ -221,10 +221,13 @@ function levelBars(level) {
   return '<span aria-hidden="true" class="level-bars">' + [1,2,3].map(i => '<i class="' + (i <= level ? "on" : "") + '"></i>').join("") + '</span>';
 }
 $("#program-grid").innerHTML = programs.map((p,i) => `
-  <button type="button" class="program-card" data-program="${i}" aria-label="Explore ${p.name}">
-    <img src="assets/images/${p.image}" alt="${p.alt}" loading="lazy">
+  <button type="button" class="program-card" data-photo-reveal data-program="${i}" aria-label="Explore ${p.name}">
+    <span class="story-frame"><img src="assets/images/${p.image}" alt="${p.alt}" loading="lazy"></span>
+    <span class="card-base" data-caption>
+      <span><strong>${p.name}</strong><span class="card-meta">${p.format} · ${p.duration} min</span></span>
+      <span class="card-open" aria-hidden="true">↗</span>
+    </span>
     <span class="card-tag">${levelBars(p.bars)} ${p.level}</span>
-    <span class="card-base"><span><strong>${p.name}</strong><span class="card-meta">${p.format} · ${p.duration} min</span></span><span class="card-open" aria-hidden="true">↗</span></span>
   </button>`).join("");
 function showProgram(index) {
   const p = programs[index];
@@ -272,11 +275,12 @@ const trainers = [
 ];
 const trainerGrid = $("#trainer-grid");
 trainerGrid.innerHTML = trainers.map((coach,i) => `
-  <button class="trainer-card" data-coach="${i}" type="button" aria-label="Meet ${coach.name}, ${coach.specialty} coach">
-    <img src="assets/images/${coach.image}" width="720" height="900" alt="" loading="lazy">
-    <span class="trainer-shade"></span><span class="trainer-light"></span>
-    <span class="trainer-caption"><small>${coach.specialty} coach</small><strong>${coach.name}</strong><span class="trainer-program">${programs[coach.program].name}</span></span>
-    <span class="profile-plus" aria-hidden="true">+</span>
+  <button class="trainer-card" data-photo-reveal data-coach="${i}" type="button" aria-label="Meet ${coach.name}, ${coach.specialty} coach">
+    <span class="story-frame"><img src="assets/images/${coach.image}" width="832" height="1040" alt="" loading="lazy"></span>
+    <span class="trainer-caption" data-caption>
+      <span><small>${coach.specialty} coach</small><strong>${coach.name}</strong></span>
+      <span class="profile-plus" aria-hidden="true">↗</span>
+    </span>
   </button>`).join("");
 trainerGrid.addEventListener("click", event => {
   const card = event.target.closest("[data-coach]");
@@ -399,9 +403,9 @@ function starStrip(value, id) {
   return `<svg class="stars" width="99" height="18" viewBox="0 0 110 20" role="img" aria-label="${value} out of 5 stars"><defs><linearGradient id="stars-${id}"><stop offset="${value/5*100}%" stop-color="#cefa44"/><stop offset="${value/5*100}%" stop-color="#626855"/></linearGradient><path id="star-${id}" d="${path}"/></defs><g fill="url(#stars-${id})"><path d="${Array.from({length:5},(_,i) => path.replace("M10","M"+(10+22*i))).join(" ")}"/></g></svg>`;
 }
 $("#review-score").textContent = (reviews.reduce((sum,r) => sum+r.rating,0)/reviews.length).toFixed(1) + " / 5";
-$(".review-track").innerHTML = reviews.map((r,i) => `<article class="review-card">
-  <img class="review-photo" src="assets/images/${r.image}" width="720" height="460" loading="lazy" alt="">
-  <div class="review-quote">${starStrip(r.rating,i)}<p>“${r.text}”</p>
+$(".review-track").innerHTML = reviews.map((r,i) => `<article class="review-card" data-photo-reveal>
+  <div class="story-frame"><img class="review-photo" src="assets/images/${r.image}" width="720" height="460" loading="lazy" alt=""></div>
+  <div class="review-quote" data-caption>${starStrip(r.rating,i)}<p>“${r.text}”</p>
     <div class="review-person"><span aria-hidden="true" class="avatar" style="--avatar:${r.color}">${r.name.split(" ").map(n=>n[0]).join("")}</span><span>${r.name}</span></div>
   </div></article>`).join("");
 const viewport = $(".review-viewport");
@@ -484,4 +488,4 @@ const revealObserver = new IntersectionObserver(entries => {
     revealObserver.unobserve(entry.target);
   }
 },{threshold:.12});
-$$(".section-head,.program-card,.trainer-card,#classes,.review-card,.plans article,.footer-wordmark").forEach(el => revealObserver.observe(el));
+$$(".section-head,[data-photo-reveal],#classes,.plans article,.footer-wordmark").forEach(el => revealObserver.observe(el));
