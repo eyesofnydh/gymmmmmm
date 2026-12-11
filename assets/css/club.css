@@ -427,3 +427,12 @@ dialog:has(.profile-cover) #dialog-body{display:flex;flex-direction:column;min-h
 .profile-cover{flex:none}
 .profile-cover + #trial-panel{flex:1;overflow-y:auto;overscroll-behavior:contain}
 @media(max-height:480px){.profile-cover{height:64px}}
+
+.compare-options{margin-top:20px;border-bottom:1px solid var(--hairline)}
+.compare-choice{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:14px 4px;background:transparent;border-top:1px solid var(--hairline);text-align:left}
+.compare-choice strong,.compare-choice small{display:block}
+.compare-choice strong{font:520 21px/1.2 var(--body);letter-spacing:-.035em}
+.compare-choice small{margin-top:4px;color:var(--caption)}
+.compare-choice>span:last-child,.compare-back{color:var(--lime)}
+.compare-choice:is(:hover,:focus-visible){background:#20231a}
+.compare-back{margin-bottom:18px}

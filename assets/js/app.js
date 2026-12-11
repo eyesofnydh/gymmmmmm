@@ -253,7 +253,23 @@ function showProgram(index, trigger = document.activeElement) {
     <a class="text-link" href="${share.href}" target="_blank" rel="noopener noreferrer">Share on WhatsApp ↗</a>`, trigger);
 }
 $("#program-grid").addEventListener("click", e => { const card = e.target.closest("[data-program]"); if (card) showProgram(Number(card.dataset.program), card); });
-$("#compare").addEventListener("click", event => openDialog(`<div class="dialog-content"><div class="dialog-eyebrow">Training programs</div><h2 id="dialog-title">Compare programs.</h2><div class="comparison">${programs.map((p,i) => `<article><h3>${p.name}</h3><p>${p.level} · ${p.duration} minutes · ${p.group === 1 ? "One-to-one" : "Up to " + p.group + " people"}</p><p>${p.session}</p><button class="text-link" data-details="${i}">Program details ↗</button></article>`).join("")}</div></div>`, event.currentTarget));
+function showComparison() {
+  const rows = programs.map((p,i) => `<button type="button" class="compare-choice" data-compare-program="${i}">
+    <span><strong>${p.name}</strong><small>${p.level} · ${p.duration} min · ${p.group === 1 ? "One-to-one" : "Up to " + p.group + " people"}</small></span>
+    <span aria-hidden="true">↗</span></button>`).join("");
+  openProfile("facility-wide.webp", "", `<div class="dialog-eyebrow">Training programs</div>
+    <h2 id="dialog-title" tabindex="-1">Compare programs<span>.</span></h2>
+    <p>Choose a program to see its trial times.</p><div class="compare-options">${rows}</div>`, $("#compare"));
+  $("#dialog-title").focus({preventScroll:true});
+}
+$("#compare").addEventListener("click", showComparison);
+function chooseComparedProgram(index) {
+  const p = programs[index];
+  openProfile(p.image, p.alt, `<button class="text-link compare-back" data-back-compare="${index}">← All programs</button>
+    <div class="dialog-eyebrow">${p.format} · ${p.duration} min</div>
+    <h2 id="dialog-title" tabindex="-1">${p.name}<span>.</span></h2><p>${p.session}</p>${sessionPicker(index)}`, $("#compare"));
+  $("#dialog-title").focus({preventScroll:true});
+}
 function showTour() {
   const first = tour[0];
   openDialog(`<div class="tour-window">${tour.map((photo,i) => `<img class="tour-photo${i === 0 ? " current" : ""}" src="assets/images/${photo.image}" alt="${photo.alt}" aria-hidden="${i !== 0}">`).join("")}</div><div class="dialog-content"><div class="tour-caption" aria-live="polite"><div class="dialog-eyebrow">Club tour · 1 / ${tour.length}</div><h2 id="dialog-title">${first.name}</h2><p>${first.text}</p></div><div class="dialog-buttons"><button class="text-link" data-trial>Plan a visit ↗</button><div class="small-nav"><button aria-label="Previous club photo" data-tour-step="-1">‹</button><button aria-label="Next club photo" data-tour-step="1">›</button></div></div></div>`);
@@ -425,7 +441,11 @@ document.addEventListener("click", e => {
   }
   if ("session" in d) showTrial("",null,d.session,button);
   if ("programTrial" in d) showTrial("",Number(d.programTrial),d.classId);
-  if ("details" in d) showProgram(Number(d.details));
+  if ("compareProgram" in d) chooseComparedProgram(Number(d.compareProgram));
+  if ("backCompare" in d) {
+    showComparison();
+    $(`[data-compare-program="${d.backCompare}"]`).focus();
+  }
   if ("load" in d) { plateLoad = Math.min(220,Math.max(20,plateLoad + Number(d.load))); updateBar(); }
   if ("done" in d) closeDialog();
 });
