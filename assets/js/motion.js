@@ -106,6 +106,23 @@
     };
   });
 
+  // Every reveal follows the normal document flow, including on touch screens.
+  media.add("(prefers-reduced-motion:no-preference)", () => {
+    const title = document.querySelector("#club-title");
+    gsap.from(title.querySelectorAll(":scope > span > span"), {
+      yPercent:105, duration:.85, stagger:.12, ease,
+      scrollTrigger:{trigger:title, start:"top 94%", once:true}
+    });
+    for (const figure of document.querySelectorAll(".floor-spread figure")) {
+      const photo = figure.querySelector("img");
+      const reveal = gsap.timeline({
+        scrollTrigger:{trigger:figure, start:"top 97%", once:true}
+      });
+      reveal.from(photo, {scale:1.055, opacity:.32, duration:.95, ease}, 0)
+        .from(figure.querySelector("figcaption"), {y:7, opacity:0, duration:.4, ease}, .22);
+    }
+  });
+
   media.add(desktopMotion + " and (min-width:901px) and (min-height:640px)", () => {
     programSection.classList.add("pinned");
     rail.scrollLeft = 0;
@@ -157,7 +174,7 @@
       });
       return fragments;
     }
-    for (const heading of document.querySelectorAll(".section-head h2,.footer-invite h2,.facility-info h2")) {
+    for (const heading of document.querySelectorAll(".section-head h2,.footer-invite h2")) {
       gsap.from(splitTitle(heading,false),{yPercent:105,rotate:2.5,opacity:.35,stagger:.055,
         duration:.78,ease,scrollTrigger:{trigger:heading,start:"top 96%",once:true}});
     }
@@ -165,37 +182,6 @@
     gsap.from(splitTitle(wordmark,true),{yPercent:102,stagger:.034,duration:.8,ease,
       scrollTrigger:{trigger:wordmark,start:"top 98%",once:true}});
 
-    const floor = document.querySelector(".facilities");
-    const gallery = floor.querySelector(".facility-stage");
-    floor.classList.add("floor-story");
-    restorers.push(() => floor.classList.remove("floor-story"));
-    const facility = gsap.timeline({defaults:{ease:"none"},scrollTrigger:{id:"floor-reveal",trigger:floor,
-      start:"top 92%",end:"bottom 75%",scrub:.35}});
-    facility.fromTo(gallery,{clipPath:"inset(9% 10% 8% round 16px)"},{clipPath:"inset(0% 0% 0% round 0px)",duration:1},0)
-      .fromTo(".facility-photo",{scale:1.17,yPercent:-3},{scale:1,yPercent:0,duration:1.4},0)
-      .fromTo(".facility-info",{y:32},{y:0,duration:1},0)
-      .fromTo(".facility-lane",{opacity:0,scale:1.06},{opacity:1,scale:1,duration:.45},1.2)
-      .to(".facility-view span:first-child",{opacity:0,duration:.15},1.22)
-      .to(".facility-view span:last-child",{opacity:1,duration:.2},1.4);
-    gsap.to(".club-copy .eyebrow i",{scaleX:1.8,transformOrigin:"left",ease:"none",
-      scrollTrigger:{trigger:".club-copy",start:"top bottom",end:"center center",scrub:true}});
-    gsap.fromTo(".club-copy h2",{y:18},{y:-8,ease:"none",
-      scrollTrigger:{trigger:".club-section",start:"top bottom",end:"bottom top",scrub:.4}});
-    const club = document.querySelector(".club-section");
-    const bend = club.querySelector("#bend-path");
-    const originalCurve = bend.getAttribute("d");
-    ScrollTrigger.create({trigger:club,start:"top bottom",end:"bottom top",onUpdate:({progress}) => {
-      const arc = Math.sin(progress * Math.PI);
-      const curve = .012 + .046 * arc;
-      club.style.setProperty("--bend", (1 + arc * 8) + "%");
-      club.style.setProperty("--photo-drift", ((progress - .5) * 7).toFixed(2) + "%");
-      bend.setAttribute("d", `M0 0 Q.5 ${curve} 1 0 L1 1 Q.5 ${1-curve} 0 1 Z`);
-    }});
-    restorers.push(() => {
-      club.style.removeProperty("--bend");
-      club.style.removeProperty("--photo-drift");
-      bend.setAttribute("d", originalCurve);
-    });
     const trainers = document.querySelectorAll(".trainer-card");
     trainers.forEach(card => {
       gsap.fromTo(card.querySelector("img"),{yPercent:-2,scale:1.08},{yPercent:2,scale:1.08,ease:"none",

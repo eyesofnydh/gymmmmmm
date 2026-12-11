@@ -4,19 +4,20 @@ const $ = (selector, within = document) => within.querySelector(selector);
 const $$ = (selector, within = document) => [...within.querySelectorAll(selector)];
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const programs = [
-  { name: "Strength Lab", image: "lifting.webp", alt: "A lifter setting up a barbell deadlift", level: "Progressive", bars: 2, duration: 50, format: "Barbell training", intro: "Build your squat, bench, and deadlift with a coach watching your form. Your first session starts with an empty bar and a load that suits you.", session: "Warm-up, technique sets, a main lift, and accessory work.", group: 8 },
-  { name: "Engine Room", image: "conditioning.webp", alt: "An athlete driving battle ropes across the training floor", level: "High intensity", bars: 3, duration: 45, format: "Conditioning", intro: "Move between ropes, bikes, and short floor intervals. Your coach scales the work and recovery periods to match your pace.", session: "Movement prep, timed stations, and a guided cooldown.", group: 12 },
-  { name: "Move Well", image: "mobility.webp", alt: "A coach guiding a member through a floor stretch", level: "All levels", bars: 1, duration: 40, format: "Mobility & control", intro: "Slow down and work on the ranges you use in training. Explore steady holds and controlled movement with a coach on the mat.", session: "Joint preparation, active mobility, and floor stretches.", group: 10 }
+  { name: "Weight training", image: "lifting.webp", alt: "A lifter setting up a barbell deadlift", level: "All levels", bars: 2, duration: 50, format: "Free weights", intro: "Learn to squat, press and lift with dumbbells and barbells. A trainer helps you choose your starting weight and checks your form.", session: "Warm up together, practise one lift, then try a short set with dumbbells.", group: 8 },
+  { name: "Cardio", image: "conditioning.webp", alt: "An athlete training with battle ropes", level: "High energy", bars: 3, duration: 45, format: "Group class", intro: "Take turns on the bikes, battle ropes and exercise mats. Work for a short round, catch your breath and start again at your own pace.", session: "Try each station with the trainer before the group begins the circuit.", group: 12 },
+  { name: "Stretching", image: "mobility.webp", alt: "A trainer guiding a seated stretch", level: "Gentle", bars: 1, duration: 40, format: "Mat class", intro: "Make time for your hips, shoulders and back. Your trainer guides the group through a series of stretches on the mat.", session: "Start with gentle movement, then work through seated and standing stretches.", group: 10 },
+  { name: "Personal training", image: "coaching.webp", alt: "A trainer helping a member use suspension straps", level: "All levels", bars: 2, duration: 60, format: "One-to-one", intro: "Work with a trainer on your own goals. Tell them about the time you have and the exercises you enjoy, then build a routine together.", session: "Meet your trainer, go through a few movements and leave with a plan for your next workout.", group: 1 }
 ];
 const tour = [
   { name: "The barbell floor", image: "weightroom.webp", text: "Racks, free weights, and lifting platforms give each group a dedicated place to work.", alt: "Lifter on the free-weight floor" },
-  { name: "The conditioning lane", image: "floor.webp", text: "Air bikes and battle ropes share a lane for intervals, circuits, and coached conditioning.", alt: "A row of air bikes inside the gym" },
-  { name: "The movement space", image: "mobility.webp", text: "A quieter stretch of floor for movement prep, guided mobility, and cooling down after a lift.", alt: "A coach working with a member on floor mobility" }
+  { name: "The cardio area", image: "floor.webp", text: "Use the bikes for a warm-up or join a group circuit on the ropes and mats.", alt: "A row of air bikes inside the gym" },
+  { name: "The stretching area", image: "mobility.webp", text: "Roll out a mat for a guided stretch or a few quiet minutes after your workout.", alt: "A trainer working with a member on a seated stretch" }
 ];
 const reviews = [
   { name:"Maya R.", image:"mindset.webp", rating:5, color:"#cbd6ad", text:"I came in unsure how to set up the rack. By the end of my first class I could do it myself, and I knew exactly what to practise next." },
-  { name:"Arjun K.", image:"floor.webp", rating:5, color:"#d4c9b5", text:"The morning conditioning class fits before work. I like knowing the stations and timings before we start." },
-  { name:"Leah M.", image:"mobility.webp", rating:4.5, color:"#b9ced5", text:"Move Well is the class I keep coming back to. The coach remembers where I got stuck last week and gives me time to work on it." },
+  { name:"Arjun K.", image:"floor.webp", rating:5, color:"#d4c9b5", text:"The morning cardio class fits before work. I like knowing the stations and timings before we start." },
+  { name:"Leah M.", image:"mobility.webp", rating:4.5, color:"#b9ced5", text:"I keep coming back for the stretching class. The trainer remembers where I got stuck last week and gives me time to work on it." },
   { name:"Dev P.", image:"grip.webp", rating:5, color:"#d6bcc8", text:"I joined for the free weights. The small strength group ended up being my favourite part of the week." },
   { name:"Nina S.", image:"weightroom.webp", rating:4.5, color:"#d5d8a4", text:"I can train on my own on Sundays and still get a coach to check my technique during the week." }
 ];
@@ -25,13 +26,20 @@ const times = [
   ["06:30","12:15","18:00"], ["07:00","12:15","18:30"], ["06:30","12:15","18:00"],
   ["07:00","12:15","18:30"], ["06:30","12:15","17:30"], ["08:00","10:00","12:00"], ["09:00","10:30","12:00"]
 ];
-const weeklyClasses = days.flatMap((day, dayIndex) => times[dayIndex].map((time, slot) => ({
-  id: dayIndex + "-" + slot, day, dayIndex, time, program: (dayIndex + slot) % programs.length
-})));
+const groupPrograms = programs.map((_, index) => index).filter(index => programs[index].group > 1);
+const personalTraining = programs.findIndex(program => program.group === 1);
+const weeklyClasses = days.flatMap((day, dayIndex) => [
+  ...times[dayIndex].map((time, slot) => ({
+    id: dayIndex + "-" + slot, day, dayIndex, time, program: groupPrograms[(dayIndex + slot) % groupPrograms.length]
+  })),
+  {id: dayIndex + "-pt", day, dayIndex, time: "16:00", program: personalTraining}
+].sort((a, b) => a.time.localeCompare(b.time)));
 const dialog = $("#dialog");
 const dialogBody = $("#dialog-body");
 let dialogTrigger;
-let activeDay = (new Date().getDay() + 6) % 7;
+const indiaOffset = 330 * 60_000;
+const sessionDate = new Intl.DateTimeFormat("en-IN", {timeZone:"Asia/Kolkata",weekday:"short",month:"short",day:"numeric"});
+let activeDay = (new Date(Date.now() + indiaOffset).getUTCDay() + 6) % 7;
 
 function readSession(key) {
   try { return sessionStorage.getItem(key); } catch { return null; }
@@ -51,9 +59,6 @@ function countTo(node, end, start = 0, duration = 700) {
   node._frame = requestAnimationFrame(frame);
 }
 
-const tickerItems = ["Strength training","Conditioning","Personal coaching","Mobility & recovery","Open gym"];
-const tickerChunk = '<div class="ticker-chunk">' + tickerItems.map(name => '<span>' + name.toUpperCase() + '<b>✳</b></span>').join("") + '</div>';
-$(".ticker-track").innerHTML = tickerChunk.repeat(4);
 const heroMedia = $(".hero-photos");
 const heroImages = $$(".hero-photo", heroMedia);
 const slideButtons = $$(".slide-bars button");
@@ -227,13 +232,13 @@ function showProgram(index) {
   share.searchParams.set("text", `${p.name} at Repform · ${p.duration} min of ${p.format.toLowerCase()}. ${p.session}`);
   openDialog(`<img class="dialog-image" src="assets/images/${p.image}" alt="${p.alt}"><div class="dialog-content">
     <div class="dialog-eyebrow">${p.format}</div><h2 id="dialog-title">${p.name}</h2><p>${p.intro}</p>
-    <dl class="details-list"><div><dt>Training level</dt><dd>${p.level}</dd></div><div><dt>Session</dt><dd>${p.duration} min · Up to ${p.group}</dd></div></dl>
+    <dl class="details-list"><div><dt>Training level</dt><dd>${p.level}</dd></div><div><dt>Session</dt><dd>${p.duration} min · ${p.group === 1 ? "One-to-one" : "Up to " + p.group + " people"}</dd></div></dl>
     <h3>Your first session</h3><p>${p.session}</p>
     <div class="dialog-buttons"><button class="button lime" data-program-trial="${index}">Try this program ↗</button>
     <a class="text-link" href="${share.href}" target="_blank" rel="noopener noreferrer">Share on WhatsApp ↗</a></div></div>`);
 }
 $("#program-grid").addEventListener("click", e => { const card = e.target.closest("[data-program]"); if (card) showProgram(Number(card.dataset.program)); });
-$("#compare").addEventListener("click", () => openDialog(`<div class="dialog-content"><div class="dialog-eyebrow">Training programs</div><h2 id="dialog-title">Compare disciplines.</h2><div class="comparison">${programs.map((p,i) => `<article><h3>${p.name}</h3><p>${p.level} · ${p.duration} minutes · Up to ${p.group} people</p><p>${p.session}</p><button class="text-link" data-details="${i}">Program details ↗</button></article>`).join("")}</div></div>`));
+$("#compare").addEventListener("click", () => openDialog(`<div class="dialog-content"><div class="dialog-eyebrow">Training programs</div><h2 id="dialog-title">Compare programs.</h2><div class="comparison">${programs.map((p,i) => `<article><h3>${p.name}</h3><p>${p.level} · ${p.duration} minutes · ${p.group === 1 ? "One-to-one" : "Up to " + p.group + " people"}</p><p>${p.session}</p><button class="text-link" data-details="${i}">Program details ↗</button></article>`).join("")}</div></div>`));
 function showTour() {
   const first = tour[0];
   openDialog(`<div class="tour-window">${tour.map((photo,i) => `<img class="tour-photo${i === 0 ? " current" : ""}" src="assets/images/${photo.image}" alt="${photo.alt}" aria-hidden="${i !== 0}">`).join("")}</div><div class="dialog-content"><div class="tour-caption" aria-live="polite"><div class="dialog-eyebrow">Club tour · 1 / ${tour.length}</div><h2 id="dialog-title">${first.name}</h2><p>${first.text}</p></div><div class="dialog-buttons"><button class="text-link" data-trial>Plan a visit ↗</button><div class="small-nav"><button aria-label="Previous club photo" data-tour-step="-1">‹</button><button aria-label="Next club photo" data-tour-step="1">›</button></div></div></div>`);
@@ -261,9 +266,9 @@ function showTour() {
 $$("[data-tour]").forEach(button => button.addEventListener("click", showTour));
 
 const trainers = [
-  {name:"Rowan Ellis", specialty:"Strength", image:"trainer-strength.webp", program:0, approach:"Start with the setup. Each session builds from a repeatable stance and grip to a weight you can move with control."},
-  {name:"Jules Morgan", specialty:"Conditioning", image:"trainer-conditioning.webp", program:1, approach:"Find a pace you can repeat. Work and rest intervals are adjusted across the ropes, bikes, and floor stations."},
-  {name:"Alex Reed", specialty:"Mobility", image:"trainer-mobility.webp", program:2, approach:"Explore one movement at a time. Slow, controlled repetitions help you work on the positions you need for your next lift."}
+  {name:"Arjun Nair", specialty:"Strength", image:"trainer-strength.webp", program:0, approach:"Start with the setup. Each session builds from a repeatable stance and grip to a weight you can move with control."},
+  {name:"Maya D’Souza", specialty:"Cardio", image:"trainer-conditioning.webp", program:1, approach:"Find a pace you can repeat. Work and rest intervals are adjusted across the ropes, bikes, and floor stations."},
+  {name:"Kabir Shah", specialty:"Stretching", image:"trainer-mobility.webp", program:2, approach:"Explore one movement at a time. Slow, controlled repetitions help you work on the positions you need for your next lift."}
 ];
 const trainerGrid = $("#trainer-grid");
 trainerGrid.innerHTML = trainers.map((coach,i) => `
@@ -346,16 +351,17 @@ renderDay();
 new ResizeObserver(positionDayHighlight).observe(dayPicker);
 document.fonts.ready.then(positionDayHighlight);
 function upcoming(c) {
-  const now = new Date();
-  const date = new Date(now);
+  const now = Date.now();
+  const local = new Date(now + indiaOffset);
   const [hours,minutes] = c.time.split(":").map(Number);
-  date.setHours(hours,minutes,0,0);
-  date.setDate(date.getDate() + (c.dayIndex - (now.getDay()+6)%7 + 7)%7);
-  if (date <= now) date.setDate(date.getDate()+7);
-  return date;
+  const daysAhead = (c.dayIndex - (local.getUTCDay()+6)%7 + 7)%7;
+  local.setUTCDate(local.getUTCDate() + daysAhead);
+  local.setUTCHours(hours,minutes,0,0);
+  const start = local.getTime() - indiaOffset;
+  return new Date(start > now ? start : start + 7 * 86_400_000);
 }
 function sessionLabel(c) {
-  return upcoming(c).toLocaleDateString("en-GB",{weekday:"short",month:"short",day:"numeric"}) + " · " + c.time + " · " + programs[c.program].name;
+  return sessionDate.format(upcoming(c)) + " · " + c.time + " IST · " + programs[c.program].name;
 }
 function showTrial(plan = "", programIndex = null, sessionId = null) {
   const choices = weeklyClasses.filter(c => programIndex === null || c.program === programIndex).sort((a,b) => upcoming(a)-upcoming(b));
@@ -471,12 +477,6 @@ const statsObserver = new IntersectionObserver(entries => entries.forEach(entry 
   if (entry.isIntersecting) { countTo(entry.target, Number(entry.target.dataset.count)); statsObserver.unobserve(entry.target); }
 }),{threshold:.65});
 $$("[data-count]").forEach(node => statsObserver.observe(node));
-const facilityStage = $(".facility-stage");
-new IntersectionObserver(([entry]) => {
-  if (entry.rootBounds) {
-    facilityStage.classList.toggle("show-lane", entry.boundingClientRect.top <= entry.rootBounds.bottom);
-  }
-}, {rootMargin:"0px 0px -80px 0px"}).observe($(".facility-view", facilityStage));
 const revealObserver = new IntersectionObserver(entries => {
   for (const entry of entries) {
     if (!entry.isIntersecting) continue;
@@ -484,4 +484,4 @@ const revealObserver = new IntersectionObserver(entries => {
     revealObserver.unobserve(entry.target);
   }
 },{threshold:.12});
-$$(".section-head,.program-card,.trainer-card,.club-copy,#classes,.review-card,.plans article,.footer-wordmark").forEach(el => revealObserver.observe(el));
+$$(".section-head,.program-card,.trainer-card,#classes,.review-card,.plans article,.footer-wordmark").forEach(el => revealObserver.observe(el));

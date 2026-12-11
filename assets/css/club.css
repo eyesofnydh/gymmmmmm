@@ -18,18 +18,14 @@ body{background:var(--canvas);color:var(--paper)}
 .button.header-cta:hover{background:var(--lime);color:var(--canvas)}
 .hero{background:#080907}
 .hero-inner{align-items:center;padding-top:calc(var(--header-height) + 44px);padding-bottom:100px}
-.hero-copy h1{font-size:clamp(100px,10.3vw,178px);line-height:.83;letter-spacing:-.035em;margin-block:24px 27px}
-.hero-copy h1 em{width:max-content;max-width:100%;position:relative}
-.hero-copy h1 em::after{content:"";position:absolute;left:4%;right:1%;bottom:-.075em;height:.028em;background:var(--lime);clip-path:polygon(2% 45%,100% 0,95% 56%,0 100%)}
+.hero-copy h1{font:500 clamp(84px,8.9vw,151px)/.87 var(--body);letter-spacing:-.078em;margin-block:24px 27px}
+.hero-copy h1 em{width:max-content;max-width:100%;font:inherit;color:var(--lime)}
 .hero-copy>p{color:#dadbd3}
 .hero-actions .button,.footer-invite .button{border-radius:3px}
 .hero-shade{background:linear-gradient(90deg,#0809075e,transparent 61%),linear-gradient(0deg,#070806cc,transparent 22%)}
 .hero-inner::after{content:"";position:absolute;left:var(--gutter);right:var(--gutter);bottom:70px;height:1px;background:#ffffff35;pointer-events:none}
 .hero-caption{font:600 13px var(--mono);letter-spacing:.05em;text-transform:uppercase}
 .hero-caption>span:first-child{color:var(--lime)}
-.ticker{height:45px;background:#11130f;border-block:1px solid var(--hairline);color:#e6e9dc}
-.ticker-chunk span{font-size:18px;letter-spacing:.12em}
-.ticker-chunk b{color:var(--lime);font-size:15px}
 .desktop-nav a[aria-current=location]{color:var(--lime)}
 .desktop-nav a[aria-current=location]::after{transform:scaleX(1)}
 .scroll-cue{position:absolute;bottom:27px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.06em}
@@ -39,34 +35,72 @@ body{background:var(--canvas);color:var(--paper)}
 html[data-photo-entry] .hero::after{opacity:0}
 .hero-eyebrow i{transform-origin:left}
 
-.club-section{max-width:var(--content);padding:clamp(65px,8vw,140px) var(--gutter);background:var(--canvas);grid-template-columns:minmax(0,.96fr) minmax(0,1fr);gap:clamp(30px,6.3vw,110px);align-items:center;border-radius:0}
-.club-image{width:100%;max-width:600px;justify-self:center;height:clamp(420px,44vw,650px);min-height:0;border-radius:2px}
-.club-image img{object-position:55% 0%;transform-origin:50% 22%;filter:none}
-.club-copy{padding:0 0 0 4%;max-width:650px}
-.club-copy h2,.section-head h2,.facility-info h2,.footer-invite h2{font-size:clamp(53px,5.75vw,102px);line-height:.92;letter-spacing:-.025em;text-transform:uppercase}
-.club-copy h2 em{color:var(--lime)}
-.club-copy>p{max-width:41ch;color:var(--caption)}
-.club-copy .eyebrow,.trainers .eyebrow,.facility-info .eyebrow,.reviews-inner .eyebrow{color:#d7dacd}
-.club-copy>p{max-width:32em;margin-top:23px}
-.club-stats{width:100%;border-block:1px solid #444a3b;justify-content:space-between;padding:18px 0 20px;gap:12px}
-.club-stats strong{font-size:clamp(38px,3.5vw,64px)}
-.club-section .photo-tour{left:20px;bottom:24px;background:#10110fe8;border:1px solid #c9cfb85c;border-radius:3px}
+.club-story {
+  max-width:var(--content); margin:auto; padding:0 var(--gutter);
+}
+.club-statement {
+  display:grid; place-items:center; min-height:clamp(380px,71svh,760px);
+  padding:clamp(78px,10vw,164px) 0;
+}
+#club-title {
+  font:420 clamp(55px,7.75vw,128px)/.99 var(--body);
+  letter-spacing:-.075em; text-transform:none;
+}
+#club-title > span {display:block; color:var(--paper); overflow:clip; padding:.06em .07em .1em 0; margin-bottom:-.14em}
+#club-title > span:first-child {padding-left:.75em}
+#club-title > span > span {display:block}
+#club-title b,.floor-intro h3 span {color:var(--lime);font-weight:inherit}
+.floor-spread {
+  display:grid; grid-template-columns:minmax(0,.76fr) minmax(0,1.6fr);
+  grid-template-areas:"intro wide" "detail wide";
+  gap:clamp(30px,3.7vw,64px) clamp(38px,7.5vw,130px);
+  align-items:start; border-top:1px solid var(--hairline); padding-top:clamp(25px,3.5vw,58px);
+}
+.floor-intro {grid-area:intro; align-self:start}
+.floor-intro h3 {font:460 clamp(34px,4.6vw,80px)/1.05 var(--body);letter-spacing:-.064em}
+.floor-intro p {max-width:33ch;margin:18px 0 22px;color:var(--caption);line-height:1.55}
+.floor-intro .text-link,.floor-detail .text-link {color:var(--paper);border-bottom-color:#616455}
+.floor-spread figure {margin:0;min-width:0}
+.floor-wide {grid-area:wide;align-self:stretch;display:flex;flex-direction:column}
+.floor-detail {grid-area:detail;align-self:end;width:85%}
+.story-frame {overflow:hidden;background:#171915}
+.story-frame img {display:block;width:100%;height:100%;object-fit:cover}
+.floor-wide .story-frame {flex:1;min-height:clamp(320px,35vw,650px);position:relative}
+.floor-wide img {position:absolute;inset:0;object-position:56% 52%}
+.floor-detail .story-frame {aspect-ratio:1.5}
+.floor-spread figcaption {
+  display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+  margin-top:11px;color:var(--caption);font:500 12px/1.4 var(--body);
+}
+.floor-detail figcaption {flex-wrap:wrap}
+.floor-detail .text-link {font-size:12px}
+.club-story .club-stats {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:none;
+  border-top:1px solid var(--hairline);margin:clamp(45px,6vw,96px) 0 0;
+  padding:clamp(22px,3vw,48px) 0 clamp(48px,6vw,100px);gap:15px;
+}
+.club-stats strong {font:440 clamp(36px,4vw,70px)/1.1 var(--body);letter-spacing:-.055em}
+.club-stats span {display:block;margin-top:5px}
+.section-head h2,.footer-invite h2 {
+  font:480 clamp(48px,5.3vw,92px)/.98 var(--body);letter-spacing:-.066em;text-transform:none;
+}
+.trainers .eyebrow,.reviews-inner .eyebrow {color:#d7dacd}
 .section{padding-top:clamp(55px,6vw,100px);padding-bottom:clamp(55px,6vw,100px)}
 .section-head{margin-bottom:clamp(25px,3vw,43px)}
 .section-head>.section-note{max-width:220px}
 .word-mask{display:inline-block;vertical-align:bottom;overflow:clip;line-height:1.12;margin-bottom:-.11em;padding-inline-end:.035em}
 .word-mask>span{display:inline-block}
-.section-head h2>.word-mask,.facility-info h2>.word-mask,.footer-invite h2>.word-mask{color:inherit}
+.section-head h2>.word-mask,.footer-invite h2>.word-mask{color:inherit}
 .title-period{font:inherit;color:#94b929}
-.trainers .title-period,.facility-info .title-period,.club-footer .title-period{color:var(--lime)}
+.trainers .title-period,.club-footer .title-period{color:var(--lime)}
 .footer-wordmark{overflow:clip;padding-right:.08em}
 .footer-wordmark .word-mask{overflow:visible;padding-inline-end:0;margin:0;line-height:1.03}
-.motion-ready .section-head.revealed h2,.motion-ready .club-copy.revealed h2{animation:none}
+.motion-ready .section-head.revealed h2{animation:none}
 
-.programs{max-width:none;background:#11120f;border-block:1px solid var(--hairline)}
+.programs{max-width:none;background:#10110f;border-block:1px solid var(--hairline)}
 .program-viewport{position:relative}
 .program-viewport:focus-visible{outline-offset:5px}
-.program-grid{position:relative}
+.program-grid{position:relative;grid-template-columns:repeat(2,minmax(0,1fr))}
 .program-card{border-radius:3px;border:1px solid #474a3c}
 .program-card img{filter:grayscale(.9) contrast(1.07)}
 .program-card::after{background:linear-gradient(180deg,#0304032e,transparent 30%,#0506043b 48%,#050604f2)}
@@ -93,7 +127,7 @@ html[data-photo-entry] .hero::after{opacity:0}
 
 .trainers{max-width:var(--content);background:var(--canvas);color:var(--paper)}
 .trainers .section-note{color:#c1c7b7}
-.trainers h2>span,.facility-info h2>span,.footer-invite h2>span{color:var(--lime)}
+.trainers h2>span,.footer-invite h2>span{color:var(--lime)}
 .trainer-grid{display:grid;grid-template-columns:1.08fr 1fr;grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(12px,1.5vw,25px)}
 .trainer-card{padding:0;background:#2c3027;position:relative;isolation:isolate;text-align:left;aspect-ratio:4/5;overflow:hidden;border-radius:5px;color:white;transform-style:preserve-3d}
 .trainer-card img,.trainer-shade,.trainer-light{position:absolute;inset:0;width:100%;height:100%}
@@ -123,20 +157,6 @@ html[data-photo-entry] .hero::after{opacity:0}
 .coach-portrait[src$="trainer-strength.webp"]{object-position:50% 19%}
 .coach-portrait[src$="trainer-mobility.webp"]{object-position:50% 5%}
 
-.facilities{background:#171915;color:white;overflow:clip}
-.facility-stage{height:clamp(410px,82svh,950px);position:relative;isolation:isolate;overflow:hidden}
-.facility-photo,.facility-shade{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-.facility-photo{object-fit:cover;object-position:50% 55%;filter:saturate(.79)}
-.facility-lane{display:none;position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;opacity:0}
-.facility-view{position:absolute;right:var(--gutter);bottom:30px;font:600 12px var(--mono);letter-spacing:.05em;text-transform:uppercase}
-.facility-view span+span{position:absolute;right:0;bottom:0;width:max-content;opacity:0}
-.facilities.floor-story{height:calc(115svh + var(--header-height));overflow:visible}
-.floor-story .facility-stage{position:sticky;top:var(--header-height);height:calc(88svh - var(--header-height))}
-.floor-story .facility-lane{display:block}
-.facility-shade{background:linear-gradient(0deg,#0a0c09d8 0%,#0a0c0955 37%,transparent 69%)}
-.facility-info{position:absolute;left:var(--gutter);bottom:clamp(35px,6vw,100px);right:var(--gutter)}
-.facility-info h2{font-size:clamp(62px,8.7vw,155px);margin:13px 0 24px}
-.facility-info .outline-light{border-color:#dce1cfb0;background:#11150b66}
 .schedule{display:grid;grid-template-columns:minmax(220px,.7fr) minmax(0,1.45fr);gap:clamp(32px,6vw,96px);align-items:start}
 .schedule .section-head{margin-bottom:18px}
 .schedule-intro p,.membership .section-note{color:var(--caption);line-height:1.6}
@@ -223,7 +243,6 @@ dialog h2{text-transform:uppercase}
   .menu-toggle[aria-expanded=true] i:last-child{transform:translateY(-3.5px) rotate(-45deg)}
   .mobile-nav{display:grid;position:absolute;top:100%;inset-inline:0;background:#191b17;padding:8px var(--gutter) 16px;border-top:1px solid #fff2}
   .mobile-nav a{padding:11px 0}
-  .club-copy{padding:0}
   .schedule{grid-template-columns:minmax(0,1fr);gap:24px}
   .schedule-board{min-width:0}
   .day-picker{overflow-x:auto;overflow-y:hidden}
@@ -237,19 +256,21 @@ dialog h2{text-transform:uppercase}
   .campaign-frame .hero-photo{object-position:79% 9%}
   .hero-inner{align-items:flex-end;padding-top:90px;padding-bottom:clamp(86px,10svh,113px)}
   .hero-shade{background:linear-gradient(0deg,#080907 0% 24%,#080907eb 35%,#08090773 52%,transparent 66%)}
-  .hero-copy h1{font-size:clamp(68px,18.5vw,136px);margin:15px 0 17px}
+  .hero-copy h1{font-size:clamp(52px,14.5vw,110px);margin:15px 0 17px}
   .hero-copy>p{font-size:16px;line-height:1.4}
   .hero-actions{margin-top:18px}
   .hero-inner::after{bottom:64px}
 }
 @media(max-width:700px){
-  .scroll-cue{display:grid;place-items:center;bottom:18px;width:28px;height:40px}
-  .scroll-cue span{display:none}
-  .club-section{grid-template-columns:1fr;gap:25px;padding:42px var(--gutter)}
-  .club-image{height:clamp(300px,96vw,550px)}
-  .club-image img{object-position:center top}
-  .section-head h2,.club-copy h2,.footer-invite h2{font-size:clamp(45px,11.4vw,75px)}
-  .club-stats{max-width:430px}
+  .scroll-cue{display:none}
+  .club-statement{min-height:clamp(280px,55svh,460px);padding:70px 0}
+  #club-title{font-size:clamp(45px,10.8vw,76px)}
+  .floor-spread{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "wide" "detail";gap:24px}
+  .floor-intro p{max-width:38ch;margin:12px 0 15px}
+  .floor-wide .story-frame{min-height:0;flex:none;aspect-ratio:1.4}
+  .floor-detail{width:66%;justify-self:end}
+  .club-story .club-stats{gap:12px}
+  .section-head h2,.footer-invite h2{font-size:clamp(39px,8.9vw,63px)}
   .section{padding-block:48px}
   .card-base strong{font-size:clamp(34px,8.5vw,50px)}
   .trainer-grid{grid-template-columns:1fr;grid-template-rows:auto;gap:13px}
@@ -258,9 +279,6 @@ dialog h2{text-transform:uppercase}
   .trainer-card:not(:first-child) .trainer-caption{bottom:20%}
   .trainer-card img{object-position:50% 31%}
   .trainer-caption strong{font-size:43px}
-  .facility-stage{height:72svh;min-height:370px}
-  .facility-view{bottom:16px}
-  .facility-info h2{max-width:8ch}
   .footer-invite{align-items:flex-start;justify-content:center;flex-direction:column;gap:21px}
   .footer-wordmark{font-size:26vw;margin-block:40px 20px}
   .footer-base{align-items:flex-start;gap:13px}
@@ -300,16 +318,12 @@ dialog h2{text-transform:uppercase}
   .review-viewport{overflow-y:hidden;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
   .day-picker{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
   .trainer-card{transform-style:flat}
-  .club-image img{clip-path:none}
+
   @media (orientation:landscape){
     .program-card{aspect-ratio:1.8;max-height:62svh}
   }
   @media (prefers-reduced-motion:no-preference){
-    .facilities .facility-lane{display:block;transition:opacity .48s ease}
-    .facility-view span{transition:opacity .3s ease}
-    .facility-stage.show-lane .facility-lane,.facility-stage.show-lane .facility-view span:last-child{opacity:1}
-    .facility-stage.show-lane .facility-view span:first-child{opacity:0}
-    .section-head.revealed h2,.club-copy.revealed h2,.program-card.revealed,.trainer-card.revealed,.plans article.revealed,.footer-wordmark.revealed{animation:arrive .45s var(--ease-out) backwards}
+    .section-head.revealed h2,.program-card.revealed,.trainer-card.revealed,.plans article.revealed,.footer-wordmark.revealed{animation:arrive .45s var(--ease-out) backwards}
   }
 }
 @media(max-height:500px) and (orientation:landscape){:root{--header-height:52px}.scroll-cue{bottom:12px}.mobile-nav{max-height:calc(100dvh - var(--header-height));overflow-y:auto}}
