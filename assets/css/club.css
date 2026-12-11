@@ -119,7 +119,9 @@ html[data-photo-entry] .hero::after{opacity:0}
 .trainer-program{display:block;font-size:11px;color:#e1e4d9}
 .profile-plus{position:absolute;display:grid;place-items:center;right:6%;bottom:6%;height:36px;width:36px;border-radius:50%;border:1px solid #ecefe0aa;font-size:23px}
 .trainer-card:focus-visible{outline-color:var(--lime)}
-.dialog-image.coach-portrait{object-position:50% 33%}
+.dialog-image.coach-portrait{height:clamp(210px,34svh,310px);object-position:50% 11%}
+.coach-portrait[src$="trainer-strength.webp"]{object-position:50% 19%}
+.coach-portrait[src$="trainer-mobility.webp"]{object-position:50% 5%}
 
 .facilities{background:#171915;color:white;overflow:clip}
 .facility-stage{height:clamp(410px,82svh,950px);position:relative;isolation:isolate;overflow:hidden}
