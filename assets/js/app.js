@@ -372,7 +372,22 @@ function sessionLabel(c) {
 function showTrial(plan = "", programIndex = null, sessionId = null, trigger = document.activeElement) {
   const choices = weeklyClasses.filter(c => programIndex === null || c.program === programIndex).sort((a,b) => upcoming(a)-upcoming(b));
   const options = choices.map(c => '<option value="' + c.id + '"' + (sessionId === c.id ? ' selected' : '') + '>' + sessionLabel(c) + '</option>').join("");
-  openDialog(`<div class="dialog-content"><div class="dialog-eyebrow">Free trial · Demo booking</div><h2 id="dialog-title">Plan your visit.</h2><p>Pick a session for your first visit to Repform.</p><form id="trial-form"><label class="form-field"><span>Membership interest</span><select name="plan"><option${plan === "Coached club" ? " selected" : ""}>Coached club</option><option${plan === "Open gym" ? " selected" : ""}>Open gym</option></select></label><label class="form-field"><span>Trial session</span><select name="session" required>${options}</select></label><p class="form-note">This demo saves a trial plan in this browser tab. No reservation or payment is taken.</p><button class="button lime" type="submit">Save trial plan ↗</button></form></div>`, trigger);
+  const wasOpen = Boolean(dialog.open && $("#trial-panel"));
+  if (!wasOpen) {
+    openDialog(`<div class="trial-cover" aria-hidden="true"></div><div id="trial-panel"></div>`, trigger);
+  }
+  function renderStep(title, content) {
+    const panel = $("#trial-panel");
+    panel.innerHTML = `<div class="trial-step"><div class="dialog-eyebrow">Free trial · Demo</div>
+      <h2 id="dialog-title" tabindex="-1">${title}<span>.</span></h2>${content}</div>`;
+    dialog.scrollTop = 0;
+    $("#dialog-title").focus({preventScroll:true});
+  }
+  renderStep("Plan your visit", `<form id="trial-form">
+    <label class="form-field"><span>Trial session</span><select name="session" required>${options}</select></label>
+    <label class="form-field"><span>Membership interest</span><select name="plan"><option${plan === "Coached club" ? " selected" : ""}>Coached club</option><option${plan === "Open gym" ? " selected" : ""}>Open gym</option></select></label>
+    <p class="form-note">Save your choices in this tab. This demo does not reserve a place.</p>
+    <button class="button lime" type="submit">Save trial plan ↗</button></form>`);
   $("#trial-form").addEventListener("submit", e => {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
@@ -380,7 +395,10 @@ function showTrial(plan = "", programIndex = null, sessionId = null, trigger = d
     const membership = data.get("plan") === "Open gym" ? "Open gym" : "Coached club";
     const label = sessionLabel(c);
     saveSession("repform-trial",JSON.stringify({classId:c.id, date:upcoming(c).toISOString(), membership}));
-    openDialog(`<div class="dialog-content"><div class="dialog-eyebrow">Trial plan · Demo</div><h2 id="dialog-title">Your session plan.</h2><p>${label}</p><dl class="details-list"><div><dt>Membership</dt><dd>${membership}</dd></div><div><dt>Session length</dt><dd>${programs[c.program].duration} minutes</dd></div></dl><p>Bring a water bottle and training shoes. Allow ten minutes to see the space before class.</p><div class="dialog-buttons"><button type="button" class="button lime" data-done>Done</button><button type="button" class="text-link" data-edit-trial>Edit plan</button></div></div>`);
+    renderStep("Your session plan", `<p class="trial-summary">${label}</p>
+      <dl class="details-list"><div><dt>Membership</dt><dd>${membership}</dd></div><div><dt>Session length</dt><dd>${programs[c.program].duration} minutes</dd></div></dl>
+      <p class="form-note">Saved in this tab. Bring training shoes and a water bottle for your first visit.</p>
+      <div class="dialog-buttons"><button type="button" class="button lime" data-done>Done</button><button type="button" class="text-link" data-edit-trial>Edit plan</button></div>`);
     $("[data-edit-trial]").onclick = () => showTrial(membership,null,c.id);
   });
 }

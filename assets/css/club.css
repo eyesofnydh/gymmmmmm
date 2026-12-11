@@ -391,3 +391,20 @@ dialog h2{text-transform:uppercase}
   }
 }
 @media(max-height:500px) and (orientation:landscape){:root{--header-height:52px}.scroll-cue{bottom:12px}.mobile-nav{max-height:calc(100dvh - var(--header-height));overflow-y:auto}}
+
+/* Both trial steps share the photograph and the same sheet, including on short phones. */
+dialog:has(#trial-panel){background:var(--canvas);height:min(600px,90dvh);overflow-y:auto}
+.trial-cover{height:clamp(64px,16dvh,145px);background:#151613 url(../images/barbell-hands.webp) center 48%/cover;border-bottom:2px solid var(--lime)}
+#trial-panel{padding:clamp(20px,4vw,32px)}
+.trial-step .dialog-eyebrow{color:var(--lime)}
+.trial-step h2{font:480 clamp(35px,6vw,52px)/1.04 var(--body);letter-spacing:-.065em;text-transform:none;margin-bottom:22px}
+.trial-step h2:focus{outline:0}
+.trial-step h2 span{color:var(--lime)}
+.trial-step select{width:100%;min-width:0;font-size:16px}
+.trial-step .trial-summary{font-size:18px;line-height:1.4;margin-bottom:16px}
+.trial-step .button{min-height:46px;border-radius:3px}
+.trial-step .form-note{margin:16px 0;color:var(--caption)}
+@media(prefers-reduced-motion:no-preference){
+  .trial-step{animation:trial-arrive .34s var(--ease-out) both}
+  @keyframes trial-arrive{from{opacity:.2;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+}
