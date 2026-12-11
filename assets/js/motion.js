@@ -62,12 +62,12 @@
   if (!gsap || !ScrollTrigger) return;
   gsap.registerPlugin(ScrollTrigger);
   ScrollTrigger.config({ignoreMobileResize:true});
-  document.documentElement.classList.add("motion-ready");
   const media = gsap.matchMedia();
+  const desktopMotion = "(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine) and (not (any-pointer:coarse))";
   const ease = "power3.out";
   const headerOffset = () => header.offsetHeight + 9;
 
-  media.add("(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)", () => {
+  media.add(desktopMotion, () => {
     if (!Lenis) return;
     const lenis = new Lenis({autoRaf:false, lerp:.16, smoothWheel:true, syncTouch:false,
       prevent:node => node.matches?.("dialog, .mobile-nav, .review-viewport, .day-picker")});
@@ -106,7 +106,7 @@
     };
   });
 
-  media.add("(min-width:901px) and (min-height:640px) and (prefers-reduced-motion:no-preference)", () => {
+  media.add(desktopMotion + " and (min-width:901px) and (min-height:640px)", () => {
     programSection.classList.add("pinned");
     rail.scrollLeft = 0;
     const distance = () => Math.max(1, track.scrollWidth - rail.clientWidth);
@@ -122,8 +122,10 @@
     };
   });
 
-  media.add("(prefers-reduced-motion:no-preference)", () => {
+  media.add(desktopMotion, () => {
     const restorers = [];
+    document.documentElement.classList.add("motion-ready");
+    restorers.push(() => document.documentElement.classList.remove("motion-ready"));
     // Keep readable headings in the document and expose a single name to screen readers.
     function splitTitle(element, characters) {
       const original = element.innerHTML;
@@ -179,16 +181,30 @@
       scrollTrigger:{trigger:".club-copy",start:"top bottom",end:"center center",scrub:true}});
     gsap.fromTo(".club-copy h2",{y:18},{y:-8,ease:"none",
       scrollTrigger:{trigger:".club-section",start:"top bottom",end:"bottom top",scrub:.4}});
+    const club = document.querySelector(".club-section");
+    const bend = club.querySelector("#bend-path");
+    const originalCurve = bend.getAttribute("d");
+    ScrollTrigger.create({trigger:club,start:"top bottom",end:"bottom top",onUpdate:({progress}) => {
+      const arc = Math.sin(progress * Math.PI);
+      const curve = .02 + .12 * arc;
+      club.style.setProperty("--bend", (1 + arc * 8) + "%");
+      club.style.setProperty("--photo-drift", ((progress - .5) * 7).toFixed(2) + "%");
+      bend.setAttribute("d", `M0 0 Q.5 ${curve} 1 0 L1 1 Q.5 ${1-curve} 0 1 Z`);
+    }});
+    restorers.push(() => {
+      club.style.removeProperty("--bend");
+      club.style.removeProperty("--photo-drift");
+      bend.setAttribute("d", originalCurve);
+    });
     const trainers = document.querySelectorAll(".trainer-card");
     trainers.forEach(card => {
       gsap.fromTo(card.querySelector("img"),{yPercent:-2,scale:1.08},{yPercent:2,scale:1.08,ease:"none",
         scrollTrigger:{trigger:card,start:"top bottom",end:"bottom top",scrub:.35}});
-      ScrollTrigger.create({trigger:card,start:"top 94%",once:true,onEnter:()=>card.classList.add("revealed")});
     });
     return () => restorers.forEach(restore=>restore());
   });
 
-  media.add("(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)", () => {
+  media.add(desktopMotion, () => {
     const events = new AbortController();
     const options = {signal:events.signal};
     for (const card of document.querySelectorAll(".trainer-card")) {
@@ -235,6 +251,7 @@
   const loaded = document.readyState === "complete" ? Promise.resolve() :
     new Promise(resolve=>window.addEventListener("load",resolve,{once:true}));
   Promise.all([document.fonts.ready,loaded]).then(() => requestAnimationFrame(() => {
+    if (!programPin) { arrival.abort(); return; }
     ScrollTrigger.refresh();
     const target = incoming && incoming === location.hash && document.getElementById(incoming.slice(1));
     const direct = performance.getEntriesByType("navigation")[0]?.type === "navigate";

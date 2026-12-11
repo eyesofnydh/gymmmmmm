@@ -151,13 +151,7 @@ html[data-photo-entry] .hero::after{opacity:0}
   .section-head h2,.club-copy h2,.footer-invite h2{font-size:clamp(45px,11.4vw,75px)}
   .club-stats{max-width:430px}
   .section{padding-block:48px}
-  .program-viewport{overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;margin-right:calc(0px - var(--gutter));padding:4px var(--gutter) 6px 0}
-  .program-viewport::-webkit-scrollbar{display:none}
-  .program-grid{display:flex;gap:12px}
-  .program-card{flex:0 0 88%;aspect-ratio:1.13;scroll-snap-align:start}
   .card-base strong{font-size:clamp(34px,8.5vw,50px)}
-  .rail-controls{display:flex;margin-top:10px}
-  .rail-buttons button{width:39px;height:39px}
   .trainer-grid{grid-template-columns:1fr;gap:15px}
   .trainer-card{aspect-ratio:1.34;max-height:420px}
   .trainer-card img{object-position:50% 31%}
@@ -169,5 +163,30 @@ html[data-photo-entry] .hero::after{opacity:0}
   .footer-wordmark{font-size:26vw;margin-block:40px 20px}
   .footer-base{align-items:flex-start;gap:13px}
   .footer-base nav{gap:16px}
+}
+@media(max-width:700px),(any-pointer:coarse),(hover:none){
+  .program-viewport{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain;margin-right:calc(0px - var(--gutter));padding:4px var(--gutter) 6px 0}
+  .program-viewport::-webkit-scrollbar{display:none}
+  .program-grid{display:flex;gap:12px}
+  .program-card{flex:0 0 min(88%,36rem);aspect-ratio:1.13;scroll-snap-align:start}
+  .rail-controls{display:flex;margin-top:10px}
+  .rail-buttons button{width:39px;height:39px}
+}
+@media(any-pointer:coarse),(hover:none){
+  .hero{min-height:100svh}
+  .review-viewport{overflow-y:hidden;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+  .day-picker{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
+  .trainer-card{transform-style:flat}
+  .club-image img{clip-path:none}
+  @media (orientation:landscape){
+    .program-card{aspect-ratio:1.8;max-height:62svh}
+  }
+  @media (prefers-reduced-motion:no-preference){
+    .facilities .facility-lane{display:block;transition:opacity .48s ease}
+    .facility-view span{transition:opacity .3s ease}
+    .facility-stage.show-lane .facility-lane,.facility-stage.show-lane .facility-view span:last-child{opacity:1}
+    .facility-stage.show-lane .facility-view span:first-child{opacity:0}
+    .section-head.revealed h2,.club-copy.revealed h2,.program-card.revealed,.trainer-card.revealed,.plans article.revealed,.footer-wordmark.revealed{animation:arrive .45s var(--ease-out) backwards}
+  }
 }
 @media(max-height:500px) and (orientation:landscape){:root{--header-height:52px}.scroll-cue{bottom:12px}.mobile-nav{max-height:calc(100dvh - var(--header-height));overflow-y:auto}}

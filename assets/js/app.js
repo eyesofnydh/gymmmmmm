@@ -171,6 +171,7 @@ function openDialog(html) {
     closeMenu(true);
     dialog.showModal();
     document.body.classList.add("modal-open");
+    window.addEventListener("wheel", containDialogWheel, {passive:false});
   }
   dialog.scrollTop = 0;
   $(".dialog-close").focus({preventScroll:true});
@@ -186,16 +187,29 @@ function closeDialog() {
 }
 $(".dialog-close").addEventListener("click", closeDialog);
 dialog.addEventListener("cancel", event => { event.preventDefault(); closeDialog(); });
-dialog.addEventListener("click", event => {
+function onDialogBackdrop(event) {
+  if (event.target !== dialog) return false;
   const box = dialog.getBoundingClientRect();
-  if (event.target === dialog && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom)) closeDialog();
+  return event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
+}
+dialog.addEventListener("click", event => {
+  if (onDialogBackdrop(event)) closeDialog();
 });
+function containDialogWheel(event) {
+  if (!dialog.open || event.ctrlKey || event.target.closest?.("select")) return;
+  const atTop = dialog.scrollTop <= 0;
+  const atBottom = dialog.scrollTop + dialog.clientHeight >= dialog.scrollHeight - 1;
+  if (onDialogBackdrop(event) || (event.deltaY < 0 && atTop) || (event.deltaY > 0 && atBottom)) {
+    event.preventDefault();
+  }
+}
 dialog.addEventListener("close", () => {
   if (dialog.open) return;
   closeAnimation?.cancel();
   closeAnimation = null;
   delete dialog.dataset.closing;
   document.body.classList.remove("modal-open");
+  window.removeEventListener("wheel", containDialogWheel);
   if (dialogTrigger?.isConnected) dialogTrigger.focus({preventScroll:true});
 });
 function levelBars(level) {
@@ -383,6 +397,7 @@ $(".review-track").innerHTML = reviews.map((r,i) => `<article class="review-card
 const viewport = $(".review-viewport");
 const dots = $(".review-dots");
 let reviewIndex = 0, reviewTarget = null, reviewPages = 1, reviewStride = 1, autoOn = !reducedMotion.matches, autoTimer, inView = false, drag;
+let touchingReviews = false;
 function paintReviewDots() {
   $$(".review-dots button").forEach((b,i) => b.setAttribute("aria-current",String(i === reviewIndex)));
 }
@@ -402,7 +417,7 @@ function moveReview(index) {
 }
 function scheduleAutoplay() {
   clearInterval(autoTimer);
-  if (autoOn && inView && !document.hidden && !drag && !$(".reviews-inner").matches(":focus-within") && !viewport.matches(":hover")) autoTimer = setInterval(() => moveReview(reviewIndex+1),5500);
+  if (autoOn && inView && !document.hidden && !drag && !touchingReviews && !$(".reviews-inner").matches(":focus-within") && !viewport.matches(":hover")) autoTimer = setInterval(() => moveReview(reviewIndex+1),5500);
   $("#review-play").textContent = autoOn ? "Ⅱ" : "▶";
   $("#review-play").setAttribute("aria-label",autoOn ? "Pause review autoplay" : "Play review autoplay");
 }
@@ -437,6 +452,13 @@ function endDrag() {
 }
 viewport.addEventListener("pointerup",endDrag);
 viewport.addEventListener("lostpointercapture",endDrag);
+// Leave both axes to the browser while a finger is on the carousel.
+for (const type of ["touchstart","touchend","touchcancel"]) {
+  viewport.addEventListener(type, event => {
+    touchingReviews = event.touches.length > 0;
+    scheduleAutoplay();
+  }, {passive:true});
+}
 for (const event of ["pointerenter","pointerleave","focusin","focusout"]) $(".reviews-inner").addEventListener(event, () => setTimeout(scheduleAutoplay,0));
 document.addEventListener("visibilitychange",scheduleAutoplay);
 reducedMotion.addEventListener("change", () => { autoOn = !reducedMotion.matches; scheduleAutoplay(); if (reducedMotion.matches) settleHero(); });
@@ -445,24 +467,12 @@ const statsObserver = new IntersectionObserver(entries => entries.forEach(entry 
   if (entry.isIntersecting) { countTo(entry.target, Number(entry.target.dataset.count)); statsObserver.unobserve(entry.target); }
 }),{threshold:.65});
 $$("[data-count]").forEach(node => statsObserver.observe(node));
-const club = $(".club-section");
-let bendFrame = 0;
-function updateBend() {
-  bendFrame = 0;
-  if (reducedMotion.matches) return;
-  const box = club.getBoundingClientRect();
-  if (box.bottom >= 0 && box.top <= innerHeight) {
-    const progress = (innerHeight - box.top) / (innerHeight + box.height);
-    club.style.setProperty("--bend",(1 + Math.sin(progress*Math.PI)*8) + "%");
-    club.style.setProperty("--photo-drift", ((progress - .5) * 7).toFixed(2) + "%");
-    const curve = .02 + .12 * Math.sin(progress*Math.PI);
-    $("#bend-path").setAttribute("d","M0 0 Q.5 " + curve + " 1 0 L1 1 Q.5 " + (1-curve) + " 0 1 Z");
+const facilityStage = $(".facility-stage");
+new IntersectionObserver(([entry]) => {
+  if (entry.rootBounds) {
+    facilityStage.classList.toggle("show-lane", entry.boundingClientRect.top <= entry.rootBounds.bottom);
   }
-}
-function queueClubMotion() { if (!bendFrame) bendFrame = requestAnimationFrame(updateBend); }
-window.addEventListener("scroll", queueClubMotion,{passive:true});
-window.addEventListener("resize", queueClubMotion,{passive:true});
-queueClubMotion();
+}, {rootMargin:"0px 0px -80px 0px"}).observe($(".facility-view", facilityStage));
 const revealObserver = new IntersectionObserver(entries => {
   for (const entry of entries) {
     if (!entry.isIntersecting) continue;
@@ -470,4 +480,4 @@ const revealObserver = new IntersectionObserver(entries => {
     revealObserver.unobserve(entry.target);
   }
 },{threshold:.12});
-$$(".section-head,.program-card,.club-copy,#classes,.review-card,.plans article").forEach(el => revealObserver.observe(el));
+$$(".section-head,.program-card,.trainer-card,.club-copy,#classes,.review-card,.plans article,.footer-wordmark").forEach(el => revealObserver.observe(el));

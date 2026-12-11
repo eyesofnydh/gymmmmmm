@@ -4,6 +4,16 @@
 :root{--ink:#151613;--paper:#f6f6ef;--lime:#cefa44;--line:#d8d9cf;--muted:#60625b;--display:"Barlow Condensed","Arial Narrow",Impact,sans-serif;--body:"DM Sans",Arial,sans-serif;--mono:ui-monospace,Consolas,monospace;--gutter:clamp(22px,5.2vw,86px);--content:1600px;color-scheme:light}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:20px}
+@media (forced-colors:none){
+  :where(html,dialog,.day-picker){scrollbar-width:thin;scrollbar-color:#797e72 transparent}
+  @supports not (scrollbar-width:thin){
+    @media (hover:hover) and (pointer:fine){
+      :where(html,dialog,.day-picker)::-webkit-scrollbar{width:7px;height:7px}
+      :where(html,dialog,.day-picker)::-webkit-scrollbar-thumb{background:#797e72;border-radius:7px}
+      :where(html,dialog,.day-picker)::-webkit-scrollbar-track{background:transparent}
+    }
+  }
+}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;-webkit-font-smoothing:antialiased}
 [hidden]{display:none!important}
 button,input,select{font:inherit}
@@ -218,8 +228,14 @@ footer{background:var(--ink);color:#d2d5c9;display:flex;align-items:center;justi
 .stepper button:disabled{opacity:.35;cursor:default}.comparison .text-link{margin-top:9px}
 dialog{max-width:min(590px,calc(100vw - 28px));width:100%;padding:0;border:1px solid #c5c8bc;border-radius:13px;background:var(--paper);color:var(--ink);overscroll-behavior:contain;max-height:90dvh;box-shadow:0 25px 100px #0006}
 dialog[open]{animation:modal-in .25s ease-out}
-dialog::backdrop{background:#0a0b09bd;backdrop-filter:blur(5px)}
-body.modal-open{overflow:hidden}
+dialog::backdrop{background:#0a0b09bd}
+@media (hover:hover) and (pointer:fine){
+  html,html.lenis:not(.lenis-autoToggle).lenis-stopped{overflow-y:scroll;scrollbar-gutter:stable}
+  dialog{overflow-y:auto;scrollbar-gutter:stable}
+}
+@media (hover:none),(pointer:coarse){
+  body.modal-open{overflow:hidden}
+}
 .dialog-close{position:absolute;right:12px;top:12px;z-index:2;border:1px solid #c9ccbd;border-radius:50%;width:35px;height:35px;font:24px/1 Arial,sans-serif;background:var(--paper);display:grid;place-items:center}
 .dialog-content{padding:32px}
 .dialog-eyebrow{color:#555e42;font-size:11px;margin:0 35px 10px 0}
@@ -342,7 +358,7 @@ dialog h2{font-size:44px;padding-right:16px}
   .program-card.revealed:nth-child(n),.plans article.revealed:nth-child(n){animation-delay:0s}
 }
 @supports(animation-timeline:view()){
-  @media(prefers-reduced-motion:no-preference){
+  @media(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine) and (not (any-pointer:coarse)){
     .hero{view-timeline-name:--hero-exit;view-timeline-axis:block}
     html:not([data-photo-entry]) .hero-photos{animation:hero-drift linear both;animation-timeline:--hero-exit;animation-range:exit 0% exit 100%}
   }
